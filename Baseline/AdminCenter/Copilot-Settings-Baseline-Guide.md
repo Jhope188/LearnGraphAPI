@@ -1,13 +1,14 @@
 # Microsoft 365 Copilot Settings —  Baseline Configuration Guide
 
-- **Document Version:** 1.6
-- **Last Updated:** October 2026
-- **Source Reference:** Microsoft Learn — [Manage Microsoft 365 Copilot scenarios in the Microsoft 365 admin center](https://learn.microsoft.com/copilot/microsoft-365/microsoft-365-copilot-page)
-- **Admin Role Required:** AI Administrator (to view and configure); Global Reader (view-only)
+- **Document Version:** 1.7
+- **Last Updated:** December 1, 2026
+- **Source Reference:** Microsoft Learn — [Configure Microsoft Copilot settings in the Microsoft 365 admin center](https://learn.microsoft.com/copilot/implement/configure-copilot-admin-center)
+- **Admin Role Required:** AI Administrator for supported Copilot controls; Global Reader for general view-only access. Linked services and individual settings can require different roles; see the setting-specific notes below.
 - **Navigation:** Microsoft 365 admin center → Copilot → Settings → View all
 
 **Changelog:**
 
+- **v1.7** — Reviewed the December 1, 2026 View all screenshot: mapped all 39 entries and added 10 previously undocumented controls, plus a licensing-recommendations control found in Microsoft Learn but not visible in the screenshot. Corrected People Skills, Anthropic subprocessor, and Fabric default-state guidance; separated usage-billing discovery from spending-policy access and documented its replacement. Updated preview-model, admin-agent, and Teams policy behavior. Added the December 9 Anthropic access-change warning. Settings not visible in this screenshot remain documented without assuming they were retired.
 - **v1.6** — Corrected 3 settings renamed by Microsoft since this guide was last reviewed against the live admin center ("View all" list, October 2026): [2.7](#27-business-applications-data-in-work-iq-available-to-copilot) "Dataverse Data Available in Microsoft 365 Copilot" → **Business Applications data in Work IQ available to Copilot** (also corrected its default state — confirmed via Microsoft Learn as **On for all users by default**, not off, which changes this from a "disabled, review before enabling" item to an "on today, review immediately" item); [2.8](#28-ai-providers-operating-as-independent-processors) "AI Providers for Other Large Language Models" → **AI providers operating as independent processors**; [2.9](#29-experimental-and-preview-ai-models) "AI Models in Preview" → **Experimental and preview AI models**. Also corrected [3.4](#34-agent-settings-new-sep-2026)'s "Allowed agent types" row to its actual name, **Agent and plugin access**, and expanded it to document the real control structure (separate Microsoft/your-org/external-publisher checkboxes, plus an "All external publishers" vs "Only certified external publishers" choice when external is allowed) — the prior entry didn't capture that external-publisher agents (e.g., third-party agent builders) default to **All external publishers**, not certified-only.
 - **v1.5** — Added new [Section 3.4: Agent Settings](#34-agent-settings-new-sep-2026) documenting the dedicated Copilot → Agents → Settings page (Agent feedback sharing, Agent Management Rules, Allowed agent types, Policy template, Sharing, Tags, User access) — the actual configuration surface behind the Section 0.3 agent-access checklist items
 - **v1.4** — Added new [Section 0: Optimize Tab Readiness Scorecard](#0-optimize-tab-readiness-scorecard) documenting the admin center's **Copilot → Optimize** guided checklist view (Deployment essentials, Data security, Workflow enablement, User experiences), which is a distinct surface from the View all settings catalog
@@ -19,9 +20,9 @@
 
 ## Overview
 
-This guide documents every setting visible in the **Copilot Settings → View all** page of the Microsoft 365 admin center. For each setting, it describes what the control does, the security and compliance relevance, and the  recommended baseline value with rationale.
+This guide covers the settings observed in **Copilot Settings → View all** in the Microsoft 365 admin center, plus related controls retained from earlier reviews. For each setting, it describes the control and recommends a baseline. A recommended value is not Microsoft's shipped default or evidence of the tenant's current configuration.
 
-Settings are grouped into four functional categories matching the admin center tabs:
+Settings are grouped into four functional categories. Existing section numbers are retained for links; Microsoft can move controls between tabs, so use **View all** when a category differs:
 
 1. [User Access](#1-user-access)
 2. [Data Access](#2-data-access)
@@ -31,6 +32,78 @@ Settings are grouped into four functional categories matching the admin center t
 > **Note on Visibility:** The admin center only shows settings for services licensed in your tenant. Not all settings below will appear in every customer environment.
 >
 > **⚠️ EU/EFTA Tenants Only:** The **Flexible inferencing during peak load periods** setting (Section 1.5) is exclusively visible to tenants with a sign-up country in the EU or EFTA. It does not appear in non-EU tenants. This setting became a high-priority action item as of April 17, 2026 when Microsoft changed the default to **enabled** for existing tenants. EU customers must review and make a deliberate choice.
+
+---
+
+## December 1, 2026 Catalog Review
+
+![Microsoft 365 admin center Copilot Settings View all catalog showing 39 setting names, descriptions, and applicable products on December 1, 2026](Images/Copilot-Settings-View-All-2026-12-01.png)
+
+The supplied screenshot contains **39 settings**, including **10 not covered in v1.6**. It shows names, descriptions, and applicable products, but no configured values. This review compares documentation and catalog coverage; it does not certify tenant compliance or change tenant settings. "Added" below means added to this guide, not a confirmed Microsoft release date.
+
+Microsoft is also changing the product branding from Microsoft 365 Copilot to Microsoft Copilot. The table preserves the screenshot's labels; older section titles remain where useful for existing links.
+
+### Screenshot-to-guide inventory
+
+| # | Setting name in screenshot | Guide section | Review result |
+|---|---|---|---|
+| 1 | Work IQ data in local Code sessions (Frontier) | [2.13](#213-work-iq-data-in-local-code-sessions-frontier) | Added; local and cloud defaults differ |
+| 2 | Web search for Microsoft Copilot | [1.1](#11-web-search-for-microsoft-365-copilot-and-microsoft-365-copilot-chat) | Existing; shorter catalog label |
+| 3 | Screen and camera sharing | [1.13](#113-screen-and-camera-sharing) | Updated location; disabling Vision does not disable voice |
+| 4 | Pin Microsoft Copilot app to the Windows taskbar | [1.3](#13-pin-microsoft-365-copilot-apps-to-the-windows-taskbar) | Corrected taskbar-setting location |
+| 5 | Pin Copilot Chat | [1.2](#12-pin-microsoft-365-copilot-chat) | Existing |
+| 6 | People Skills in Microsoft Copilot | [2.2](#22-people-skills-in-microsoft-365-copilot) | Corrected default-state guidance |
+| 7 | Opal (Frontier) | [1.4](#14-opal-frontier) | Existing |
+| 8 | Microsoft Copilot self-service purchases | [1.7](#17-microsoft-365-copilot-self-service-purchases) | Existing; branding change |
+| 9 | Microsoft Copilot in admin centers | [1.8](#18-microsoft-365-copilot-in-admin-centers) | Updated Admin agent licensing and write-action behavior |
+| 10 | Microsoft Copilot for Security | [1.6](#16-microsoft-copilot-for-security) | Existing; linked service |
+| 11 | GitHub Copilot access (Frontier) | [1.15](#115-github-copilot-access-frontier) | Added; exact fly-out options/default need confirmation |
+| 12 | GitHub account connection in Code (Frontier) | [2.14](#214-github-account-connection-in-code-frontier) | Added; separate from GitHub Copilot CLI access |
+| 13 | Fabric data in Microsoft Copilot | [2.12](#212-fabric-data-in-microsoft-copilot) | Corrected default and Power BI scope |
+| 14 | Experimental and preview AI models | [2.9](#29-experimental-and-preview-ai-models) | Corrected data-handling and default assumptions |
+| 15 | Custom link for blocked Microsoft Copilot app | [4.5](#45-custom-link-for-blocked-microsoft-copilot-app) | Existing |
+| 16 | Copilot video generation | [3.2](#32-copilot-video-generation) | Existing |
+| 17 | Copilot response sharing | [2.16](#216-copilot-response-sharing) | Added; applies to session and response sharing |
+| 18 | Copilot pay-as-you-go billing | [1.12](#112-copilot-pay-as-you-go-billing) | Existing; distinct from discovery/request controls |
+| 19 | Copilot in Teams meetings | [3.3](#33-copilot-in-teams-meetings) | Corrected policy values and enforcement limits |
+| 20 | Copilot in Power Platform and Dynamics 365 | [2.4](#24-copilot-in-power-platform-and-dynamics-365) | Existing; linked service |
+| 21 | Copilot in Edge | [1.10](#110-copilot-in-edge) | Existing; separate from browser actions |
+| 22 | Copilot image generation | [3.1](#31-copilot-image-generation) | Existing |
+| 23 | Copilot Frontier | [1.9](#19-copilot-frontier) | Existing preview-access gate |
+| 24 | Copilot feedback and diagnostic logs | [4.2](#42-copilot-diagnostic-logs) | Updated catalog label and feedback-policy distinction |
+| 25 | Copilot execution location (Frontier) | [3.5](#35-copilot-execution-location-frontier) | Added; verify cloud/local policy |
+| 26 | Copilot Custom Dictionary | [4.1](#41-copilot-custom-dictionary) | Existing |
+| 27 | Copilot connector email notification | [4.4](#44-copilot-connector-email-notification) | Removed unsupported admin-only/mailbox-routing assumptions |
+| 28 | Copilot AI disclaimer | [4.3](#43-copilot-ai-disclaimer) | Existing |
+| 29 | Business Applications data in Work IQ available to Copilot | [2.7](#27-business-applications-data-in-work-iq-available-to-copilot) | Existing; tenant default already documented as All users |
+| 30 | Build apps in Copilot | [3.7](#37-build-apps-in-copilot) | Added; All users default, Cowork scope |
+| 31 | Browser use in Microsoft Copilot | [3.8](#38-browser-use-in-microsoft-copilot) | Added; distinguish local and remote browser controls |
+| 32 | Azure DevOps data in Microsoft Copilot | [2.15](#215-azure-devops-data-in-microsoft-copilot) | Added; current default needs confirmation |
+| 33 | Automatic approval in Copilot (Frontier) | [3.6](#36-automatic-approval-in-copilot-frontier) | Added; Code auto-approve availability defaults On |
+| 34 | AI providers operating as Microsoft subprocessors | [2.5](#25-ai-providers-operating-as-microsoft-subprocessors) | Corrected Anthropic defaults; December 9 change |
+| 35 | AI providers operating as independent processors | [2.8](#28-ai-providers-operating-as-independent-processors) | Clarified provider-specific terms and retention |
+| 36 | AI experiences enabled by usage-based billing | [2.10](#210-ai-experiences-enabled-by-usage-based-billing) | Deprecated discovery control; not a spending gate |
+| 37 | Agents | [2.6](#26-agents) | Existing; related governance page in 3.4 |
+| 38 | Advanced package uploads | [2.11](#211-advanced-package-uploads) | Removed stale future deadline; verify current audience |
+| 39 | Access requests to usage-based billing experiences | [1.16](#116-access-requests-to-usage-based-billing-experiences) | Added; replaces discovery control, requests default to All users |
+
+### Changes to review first
+
+- **Automatic approval:** Microsoft documents the ability to use Code auto-approve as On by default. Allowing users to bypass individual confirmations needs a separate decision from granting preview access.
+- **Default-on data features:** Anthropic is enabled for most commercial tenants outside EU/EFTA/UK; People Skills inferencing is enabled for Copilot/Viva users after setup; Fabric/Power BI grounding is enabled by default. None should be treated as an untouched, default-off control.
+- **December 9, 2026:** For the EU/EFTA/UK Anthropic setting, an unselected option or **All users for Microsoft 365 apps only** becomes **All users**. Explicit **No users** and specific-user/group selections remain unchanged. Review [2.5](#25-ai-providers-operating-as-microsoft-subprocessors) before that date.
+- **Billing:** Discovery, requesting access, and assigning a spending policy are different controls. Turning off discovery or access requests does not revoke a user's existing spending policy.
+- **Generated apps and shared responses:** Restricting creation or new sharing does not recall existing apps, exported content, or recipients' conversation copies.
+
+### Previously documented settings not visible here
+
+Flexible inferencing (1.5), Copilot in Bing/Edge/Windows (1.11), Copilot Release preferences (1.14), and Data security and compliance (2.3) are absent from this screenshot. Absence does not prove retirement: check regional eligibility, rollout, and the linked service. Microsoft Learn still documents the Bing/Edge/Windows information entry and Purview shortcut.
+
+Microsoft Learn additionally lists **Recommendations for Microsoft Copilot licensing**, absent from both this screenshot and v1.6. It is documented separately in [2.17](#217-recommendations-for-microsoft-copilot-licensing); its presence in this tenant is unconfirmed.
+
+### Evidence still needed from the tenant
+
+Open the relevant fly-outs and record the saved audience, exclusions, available choices, and review date. In particular, confirm the exact options/default for **GitHub Copilot access (Frontier)**, the default and integration details for **Azure DevOps data**, and whether **Browser use** exposes local browsing, remote browsing, or separate controls in this rollout. Public documentation supports the related capabilities but does not establish those exact tenant values. The screenshot's reference to sensitivity-label restrictions under **Copilot response sharing** also needs a fly-out capture; current Learn guidance describes the primary sharing switch without enumerating those label options.
 
 ---
 
@@ -50,7 +123,7 @@ Before configuring these settings, the following foundations must be in place:
 
 > **This is a separate admin center surface from the "View all" settings catalog documented in Sections 1–4 below.** Navigate to **Microsoft 365 admin center → Copilot → Optimize** (not Settings → View all) to see this guided checklist. It presents a rolling scorecard with **Required / Recommended / Optional** counts and groups checks into four categories, each showing a live Status and Impact column per item. Some items map 1:1 to settings already documented elsewhere in this guide; others (marked **NEW** below) are not represented anywhere else and should be tracked here.
 
-**Current tenant snapshot (September 26, 2026):** Two categories require immediate action — **Prevent SharePoint content from being overshared** (0% files protected) and **Enable connectors** (no connectors available to users). One category needs review — **Enhance data compliance for Copilot interactions** (55% complete). Everything else is either fully compliant (green) or not yet evaluated (`--`).
+**Historical tenant snapshot (September 26, 2026; not revalidated by the December catalog screenshot):** Two categories required action — **Prevent SharePoint content from being overshared** (0% files protected) and **Enable connectors** (no connectors available to users). One category needed review — **Enhance data compliance for Copilot interactions** (55% complete). The statuses below describe that earlier snapshot, not the current tenant posture.
 
 ### 0.1 Deployment essentials
 
@@ -140,7 +213,7 @@ Pinning accelerates adoption. This is a rollout readiness gate — enable it onc
 
 | Field | Value |
 |---|---|
-| **Admin Location** | Copilot → Settings → User access → Pin Copilot Chat |
+| **Admin Location** | Copilot → Settings → User access → Pin Microsoft Copilot app to the Windows taskbar |
 | **Applies to** | Microsoft 365 Copilot, Windows |
 | **Default State** | Off |
 
@@ -260,17 +333,17 @@ Self-service license procurement bypasses procurement governance and may result 
 
 | Field | Value |
 |---|---|
-| **Admin Location** | Copilot → Settings → User access → Microsoft 365 Copilot in admin centers |
+| **Admin Location** | Copilot → Settings → User access → Microsoft Copilot in admin centers |
 | **Applies to** | Microsoft 365 Copilot |
-| **Default State** | On (for all admins with a Copilot license) |
+| **Default State** | Microsoft 365 Admin agent is pre-installed for Microsoft 365 admins; no additional Copilot or Agent 365 license required for that agent |
 
-**What it does:** Allows admin users to use Microsoft 365 Copilot within the M365 admin center, Exchange admin center, SharePoint admin center, and Teams admin center. The feature respects RBAC — Copilot only surfaces information and controls the admin user already has permission to see. Copilot does not make configuration changes autonomously.
+**What it does:** Opens the controls for eligible Copilot admin experiences. Current [Microsoft 365 Admin agent guidance](https://learn.microsoft.com/copilot/manage/copilot-ai-admin-agent) describes an agent available in Microsoft Copilot Chat and admin surfaces that can read configuration and propose administrative changes. Existing Entra RBAC governs the data and actions available to each admin.
 
-**Security/Compliance Relevance:** Low-to-medium. Admins using Copilot in admin centers generate audit log entries. The feature does not expand any permissions beyond what the admin already holds. To exclude specific admins, add them to a security group named **CopilotForM365AdminExclude**.
+**Security/Compliance Relevance:** High for privileged sessions. Write or execute actions require explicit admin confirmation; the agent does not change the tenant on its own. Confirmed actions still use the admin's privileges and are recorded in the underlying workload audit logs. The earlier description of this as a read-only assistant requiring a Copilot license is no longer sufficient.
 
-** Baseline Recommendation:** **Enable; restrict via CopilotForM365AdminExclude group where needed**
+**Baseline Recommendation:** **Allow only for approved administrative workflows; retain explicit confirmation and least-privileged RBAC**
 
-This is a legitimate productivity feature for admins. The RBAC enforcement is a meaningful security control. If your organization has privileged access workstations (PAWs) or just-in-time admin policies, verify those controls are enforced before this feature is broadly used.
+Use **Agents → Registry → Microsoft 365 Admin** to block the agent or scope its deployment when required. Do not rely solely on the legacy `CopilotForM365AdminExclude` group to govern the current Admin agent. Verify privileged workstation and just-in-time access controls, then test a read operation and an approved change in a test environment to confirm the approval and audit trail.
 
 ---
 
@@ -284,7 +357,7 @@ This is a legitimate productivity feature for admins. The RBAC enforcement is a 
 
 **What it does:** Grants access to experimental and preview Copilot features across web apps (M365 Copilot app, Word, PowerPoint, Excel web), desktop/mobile apps (via the M365 Insider Beta Channel), and experimental Microsoft-built agents. Frontier features are pre-release and subject to change without notice.
 
-**Security/Compliance Relevance:** High. Frontier features are not production-grade and have not completed full security/compliance review. They may process organizational data using capabilities not yet covered by standard data protection commitments.
+**Security/Compliance Relevance:** High for production change management. Frontier capabilities are pre-release and can change or be withdrawn. Review the applicable preview terms, data handling, and audit support for each capability rather than assuming a common compliance status.
 
 ** Baseline Recommendation:** **Disabled for all users (default); pilot only via named security group if required**
 
@@ -336,7 +409,7 @@ Use Conditional Access to require compliant devices for M365 access. Deploy an E
 | **Applies to** | Microsoft 365 Copilot Chat |
 | **Default State** | Not configured by default |
 
-**What it does:** Allows organizations to configure pay-as-you-go billing for Copilot Chat, enabling access for users without a full Microsoft 365 Copilot license on a consumption model.
+**What it does:** Opens billing-policy setup for eligible Copilot Chat usage, including supported agent scenarios. The current catalog directs admins to **Billing & usage → Pay-as-you-go services**. It does not assign a full Copilot seat or automatically grant every usage-billed experience; review experience-specific licensing and spending-policy requirements.
 
 **Security/Compliance Relevance:** Medium. Pay-as-you-go access grants Copilot Chat capabilities to users who have not gone through formal Copilot readiness or training. Billing policies must be defined to control cost exposure.
 
@@ -350,11 +423,13 @@ Organizations without a broad Copilot license deployment should avoid open-ended
 
 | Field | Value |
 |---|---|
-| **Admin Location** | Copilot → Settings → User access → Screen and camera sharing |
+| **Admin Location** | Copilot → Settings → Copilot actions → Screen and camera sharing (or View all) |
 | **Applies to** | Microsoft 365 Copilot, Microsoft 365 Copilot app |
 | **Default State** | Enabled |
 
 **What it does:** Allows users to share their screen content or camera feed as visual context with Microsoft 365 Copilot. The AI can analyze what is visible on screen or through the device camera to provide contextual assistance — for example, interpreting documents visible on screen, providing step-by-step guidance based on what is displayed, or answering questions about visible content.
+
+**December review:** Microsoft lists this under Copilot actions as the Vision control. Turning it off does **not** disable voice; voice requires a separate policy review. See [Configure Microsoft Copilot settings](https://learn.microsoft.com/copilot/implement/configure-copilot-admin-center#configure-copilot-actions).
 
 **Security/Compliance Relevance:** Medium-to-high. Screen and camera capture can inadvertently expose sensitive content: confidential documents on screen, PII visible in open windows, intellectual property, or regulated data. Unlike text prompts (which users consciously compose), visual input captures whatever happens to be visible at the time. Users may not realize that on-screen content is being processed by the AI. Audit log entries should be verified to confirm visual context interactions are captured in Purview.
 
@@ -385,6 +460,46 @@ Do not enroll the full production tenant in targeted/early release for Copilot. 
 
 ---
 
+### 1.15 GitHub Copilot Access (Frontier)
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → View all → GitHub Copilot access (Frontier) |
+| **Applies to** | GitHub Copilot CLI (screenshot) |
+| **Default State** | Not established by the screenshot or the public documentation reviewed; inspect the fly-out |
+| **Evidence** | December 1 screenshot; related [GitHub Copilot CLI / Work IQ quickstart](https://learn.microsoft.com/microsoft-365/copilot/extensibility/work-iq/mcp/quickstart/github-copilot-cli) |
+
+**What it does:** The catalog description says this allows Microsoft 365 sign-in to GitHub Copilot and access to organizational data through Work IQ. This is a different direction of access from connecting a GitHub account inside Copilot Code (2.14). The Work IQ quickstart confirms that CLI requests authenticate with Entra ID and run subject to the user's permissions and tenant policy, but it does not document this exact Frontier fly-out or its licensing effects.
+
+**Security/Compliance Relevance:** Organizational context can enter a coding-agent workflow. Source permissions still apply, but the client, tools, and destinations used after retrieval need review. Do not infer that this setting grants repository access, replaces GitHub licensing, or controls every Work IQ client.
+
+**Baseline Recommendation:** **Keep access restricted pending review; use an approved developer pilot where supported**
+
+Record the available audience choices before changing anything. Confirm sign-in behavior, effective data access, applicable terms, audit coverage, and billing with a pilot user. Apply GitHub-side organization policies and MCP controls separately.
+
+---
+
+### 1.16 Access Requests to Usage-Based Billing Experiences
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → All settings → Access requests to usage-based billing experiences; Learn also calls the entry "Access to usage-based billing experiences" |
+| **Applies to** | Cowork, Copilot Code, and supported usage-billed experiences |
+| **Default State** | **All users** can request a spending policy |
+| **Options** | All users / Specific users and groups / No users |
+| **Role note** | The current setting-specific article lists Global Administrator; verify supported delegated roles before using elevated access |
+| **Microsoft Docs** | [Access requests to usage-based billing experiences](https://learn.microsoft.com/copilot/implement/request-access-usage-based-billing-experiences) |
+
+**What it does:** Controls whether a user without a spending policy can ask an administrator for access. **No users** replaces the request flow with a Learn More link. Changes can take up to 24 hours.
+
+**Security/Compliance Relevance:** This controls the request path, not approval, billing activation, or a spending limit. Allowing a request does not assign a policy. Blocking requests does not remove policies already assigned.
+
+**Baseline Recommendation:** **Specific users and groups for a managed pilot; No users if requests must go through the service desk**
+
+Name an approver and budget owner. Grant actual access separately through **Copilot → Cost Management**, with a scoped spending policy. Review this replacement alongside the deprecated discovery control in 2.10.
+
+---
+
 ## 2. Data Access
 
 Settings in this tab control how Copilot accesses and handles organizational information.
@@ -403,15 +518,18 @@ Settings in this tab control how Copilot accesses and handles organizational inf
 |---|---|
 | **Admin Location** | Copilot → Settings → Data access → People Skills (shortcut to Settings → Viva → Data management → People Skills) |
 | **Applies to** | Microsoft 365 Copilot |
-| **Default State** | Off by default; opt-in |
+| **Default State** | After setup, People Skills experiences are On and privacy controls generally allow opt-out. AI inferencing is On for Copilot/Viva users; expansion to Microsoft 365 E3/E5 users is Off by default |
+| **Microsoft Docs** | [Privacy, sharing, and access controls](https://learn.microsoft.com/copilot/manage/people-skills-sharing-inferencing-controls); [Skills library and E3/E5 inferencing](https://learn.microsoft.com/copilot/manage/people-skills-manage-skills-library) |
 
 **What it does:** An AI-powered service that builds skill profiles for employees based on their work activity in Microsoft 365 (documents authored, meetings attended, etc.). These inferred skills are used to personalize Copilot experiences and can surface employees as subject matter experts.
 
 **Security/Compliance Relevance:** High — People Skills generates inferred personal data about employees (skill profiles). Organizations must assess whether this processing is permissible under applicable employment laws (GDPR, local labor regulations). Employees may have rights to access or correct their inferred skill data.
 
-** Baseline Recommendation:** **Disabled until a DPIA (Data Protection Impact Assessment) or equivalent review is completed**
+**Baseline Recommendation:** **Review the existing configuration now; disable or scope inferencing pending a DPIA or equivalent review**
 
-This is one of the higher-sensitivity data features in the Copilot ecosystem. Do not enable without HR, Legal, and Privacy sign-off. If enabled, configure retention policies for skills data and communicate clearly to employees about how inferred skills are generated and used.
+Do not treat this as an untouched default-off feature. Review **People Skills user experiences**, **Skills AI Inferencing**, **Skills Profile Visibility**, and **Show AI-Inferred skills**, including inherited parent controls and user opt-in/opt-out behavior. Obtain HR, Legal, and Privacy approval before expanding access. Explain to employees how inferred skills are generated and shared; check Viva Insights data sharing separately.
+
+**Deletion warning:** Turning off the parent **People Skills user experiences** control permanently deletes affected users' historical skills data. Re-enabling it does not restore that data. Review the narrower inferencing/visibility controls before using the parent switch as a temporary rollout pause.
 
 ---
 
@@ -463,16 +581,19 @@ Key actions: restrict who can create Copilot Studio agents (limit to licensed ma
 | Field | Value |
 |---|---|
 | **Admin Location** | Copilot → Settings → Data access → AI providers operating as Microsoft subprocessors |
-| **Applies to** | Microsoft 365 Copilot Chat, Copilot Studio |
-| **Default State** | Available to configure; off by default for non-Microsoft LLMs |
+| **Applies to** | Microsoft Copilot, Copilot Studio, Microsoft 365, Cowork where supported |
+| **Default State** | Provider- and region-specific. Anthropic is **On for most commercial tenants outside EU/EFTA/UK**; regional exceptions and app-only selections require review |
+| **Microsoft Docs** | [Claude models from Anthropic in Microsoft Online Services](https://learn.microsoft.com/copilot/implement/connect-to-ai-subprocessor); [EU/EFTA/UK app-only setting changes](https://learn.microsoft.com/copilot/implement/copilot-anthropic-apps) |
 
-**What it does:** Allows administrators to connect third-party large language models (e.g., Claude by Anthropic, GPT variants) for use within Copilot Chat and Copilot Studio. These providers operate as Microsoft subprocessors under the Microsoft Online Services Terms.
+**What it does:** Controls access to third-party model providers acting as Microsoft subprocessors under Microsoft's Product Terms and Data Protection Addendum. Provider-level user/group assignments apply across supported experiences. For Anthropic, distinguish these models from independently processed models with provider data retention (2.8).
 
-**Security/Compliance Relevance:** High. Enabling third-party LLMs means organizational data (prompts, context) may be sent to non-Microsoft models. The subprocessor relationship means Microsoft contractually governs data handling with these providers, but organizations should review the specific data flow, residency, and retention terms for each connected LLM.
+**Security/Compliance Relevance:** High. Microsoft's contractual safeguards apply to subprocessor use, but processing location and provider-specific commitments still need review. Microsoft announces Claude's EU Data Boundary rollout starting in December 2026; do not assume completion for every tenant or model on December 1.
 
-** Baseline Recommendation:** **Disabled by default; enable only upon legal/privacy review and specific business justification**
+**Baseline Recommendation:** **Check the saved provider audience; explicitly disable or scope access until the provider review is approved**
 
-Each third-party LLM connection should be reviewed against your data classification policies. Do not allow access to third-party LLMs for workflows that process regulated data (PII, financial, health information) without a documented data processing assessment. Review the [Microsoft AI subprocessors list](https://aka.ms/AISubprocessors) for current approved providers.
+**Action before December 9, 2026 (EU/EFTA/UK):** Microsoft is removing **All users for Microsoft 365 apps only**. That selection, or no previous selection, becomes **All users**, widening availability beyond Word/Excel/PowerPoint. Explicit **No users** and specific-user/group selections remain unchanged. Review Message center's November 9 notice beginning "Action may be required: Claude models in Microsoft Copilot" and save the intended audience before the change.
+
+Document provider approval, processing-location requirements, and permitted data classes. Disabling a subprocessor can also disable experiences that depend on its models; test the impact before changing production access.
 
 ---
 
@@ -497,6 +618,8 @@ Configure the Agents page to:
 - Monitor agent usage via Purview DSPM for AI and the Copilot usage reports
 
 ---
+
+<a id="27-business-applications-data-in-work-iq-available-to-copilot"></a>
 
 ### 2.7 Business Applications Data in Work IQ Available to Copilot *(renamed — formerly "Dataverse Data Available in Microsoft 365 Copilot")*
 
@@ -524,6 +647,8 @@ All three must be on for a given app's data to reach Copilot — but the tenant-
 
 ---
 
+<a id="28-ai-providers-operating-as-independent-processors"></a>
+
 ### 2.8 AI Providers Operating as Independent Processors *(renamed — formerly "AI Providers for Other Large Language Models")*
 
 | Field | Value |
@@ -532,9 +657,9 @@ All three must be on for a given app's data to reach Copilot — but the tenant-
 | **Applies to** | Copilot Studio, Microsoft 365 Copilot, Microsoft 365 |
 | **Default State** | Off by default |
 
-**What it does:** Manages connections to third-party AI model providers that operate **outside of Microsoft’s infrastructure** and are not classified as Microsoft subprocessors. This is distinct from section 2.5 (AI providers operating as Microsoft subprocessors): subprocessor models operate within the Microsoft contractual and data protection framework; this setting covers providers with no such Microsoft contractual backstop.
+**What it does:** Manages third-party model use where the provider acts under its own processing commitments and terms, rather than as a Microsoft subprocessor for that use. The distinction is contractual and model-specific; the same provider can have models in both categories.
 
-**Security/Compliance Relevance:** Very high. Data sent to non-subprocessor third-party LLMs leaves the Microsoft trust boundary entirely. Microsoft’s Online Services Terms, data residency commitments, and EU Data Boundary guarantees do not apply to these providers. Organizations must independently assess each connected provider’s data handling practices, residency, retention, subprocessing chain, and compliance certifications.
+**Security/Compliance Relevance:** Very high. Review the terms for the actual model, not just the provider name. Microsoft's [Anthropic guidance](https://learn.microsoft.com/copilot/implement/connect-to-ai-subprocessor#opt-in-to-allow-use-of-anthropic-models-with-data-retention) documents separately opted-in models with data retention under Anthropic's commercial terms and DPA. Ordinary subprocessor approval does not approve those models or their retention practices.
 
 **Baseline Recommendation:** **Disabled; do not enable without a full legal, privacy, and security review of each specific provider**
 
@@ -542,17 +667,20 @@ This represents a higher risk category than subprocessor-model providers. Any en
 
 ---
 
+<a id="29-experimental-and-preview-ai-models"></a>
+
 ### 2.9 Experimental and Preview AI Models *(renamed — formerly "AI Models in Preview")*
 
 | Field | Value |
 |---|---|
 | **Admin Location** | Copilot → Settings → Data access → Experimental and preview AI models |
 | **Applies to** | Copilot Studio, Microsoft 365 Copilot, Microsoft 365 |
-| **Default State** | Off by default |
+| **Default State** | Model-specific; do not assume all preview models are Off. Models with provider data retention and certain Microsoft-hosted models are disabled by default |
+| **Microsoft Docs** | [Manage preview AI models](https://learn.microsoft.com/copilot/implement/manage-preview-ai-models) |
 
-**What it does:** Controls organizational access to external AI models that are currently in preview status. Preview models are not yet generally available and have not completed the full Microsoft security and compliance validation cycle. These are distinct from GA models and may have different data handling characteristics, capability boundaries, and audit behaviors.
+**What it does:** Controls access to experimental and preview models for evaluation. Models can be hosted by Microsoft, supplied by a Microsoft subprocessor, or supplied by an independent processor. Preview status describes release readiness; it does not establish a model's hosting location or data-processing terms.
 
-**Security/Compliance Relevance:** High. Preview models carry the same risks as other external AI providers, compounded by the fact that they have not completed full security review. Behavior, output quality, and data handling may change without notice during the preview period. Preview models may not be covered by existing compliance certifications or audit mechanisms.
+**Security/Compliance Relevance:** High for production reliability and change management. Availability and behavior may change without notice. Microsoft-hosted preview models remain covered by applicable Microsoft Product Terms, DPA, and enterprise commitments; subprocessor and independent-processor models require their respective terms review. Do not infer that every preview model sends data outside Microsoft or has failed a security review.
 
 **Baseline Recommendation:** **Disabled for production tenants; enable only for defined innovation pilots with documented risk acceptance**
 
@@ -566,21 +694,21 @@ If previewing AI models is a business requirement, restrict access to a small na
 |---|---|
 | **Admin Location** | Copilot → Settings → Data access → AI experiences enabled by usage-based billing |
 | **Applies to** | Microsoft 365 Copilot |
-| **Default State** | Off by default |
+| **Default State** | Do not assume Off; record the saved discovery choice during transition |
+| **Lifecycle** | **Deprecated**; replacement is Access requests to usage-based billing experiences (1.16) |
+| **Microsoft Docs** | [Discovery setting for AI experiences enabled by usage-based billing](https://learn.microsoft.com/copilot/implement/discovery-setting-ai-experiences) |
 
-**What it does:** Controls access to advanced Copilot features and services that are billed on a consumption (pay-per-use) model rather than included in the per-seat Microsoft 365 Copilot license. This includes high-compute AI capabilities, certain agent execution features, and other consumptive services billed based on volume of use.
+**What it does:** Controls whether users can discover AI experiences that rely on usage-based billing. It does **not** configure billing or authorize spending by itself. Usage-based billing setup overrides discovery for users assigned a spending policy.
 
-**Security/Compliance Relevance:** Medium — dual risk. **Financial governance risk:** enabling consumption billing without controls can result in significant unexpected charges from heavy or automated use. **Usage governance risk:** consumption-billed features may represent higher-capability AI services that warrant additional governance scrutiny before broad deployment. Users accessing advanced features without appropriate training or oversight increases the risk of data misuse.
+**Security/Compliance Relevance:** Medium. Hiding an entry point is not a spending control. The December screenshot contains both this deprecated setting and its request-access replacement, so audit both during rollout without assuming one has already migrated the other.
 
-**Baseline Recommendation:** **Disabled by default; require explicit budget approval and a defined billing policy before enabling**
+**Baseline Recommendation:** **Limit discovery until governance is ready; control actual access through scoped spending policies**
 
-If enabling usage-based features:
-1. Configure spending alerts and budget thresholds in Azure Cost Management before activating
-2. Restrict access to specific security groups rather than enabling tenant-wide
-3. Assign a cost owner responsible for monitoring consumption
-4. Review what specific features are unlocked and confirm they are covered by existing acceptable use and governance policies
+In **Copilot → Cost Management**, configure the billing relationship and assign spending policies only to approved users/groups. Set supported spending limits and monitoring, name a cost owner, and review existing assignments when removing access. Separately configure who can request a policy in 1.16.
 
 ---
+
+<a id="211-advanced-package-uploads"></a>
 
 ### 2.11 Advanced Package Uploads *(New — September 25, 2026)*
 
@@ -588,9 +716,9 @@ If enabling usage-based features:
 |---|---|
 | **Admin Location** | Copilot → Settings → All settings → Advanced package uploads |
 | **Applies to** | Microsoft 365 Copilot, Cowork |
-| **Default State** | Not configured — behaves as "Allow all users" until an admin selects an option |
-| **Rollout Timeline** | Setting became available September 25, 2026. If left unconfigured, advanced uploads remain allowed for all users starting October 25, 2026 (i.e., the unconfigured/default behavior is formally locked in on that date, matching current behavior). |
-| **Microsoft Docs** | [Manage Microsoft Copilot Settings — Advanced package uploads](https://learn.microsoft.com/en-gb/microsoft-365/copilot/microsoft-365-copilot-page#advanced-package-uploads) |
+| **Default State** | Earlier rollout notes recorded unconfigured/allow-all behavior. The current dedicated article does not state a shipped default; inspect and explicitly save the intended audience |
+| **Rollout Timeline** | The September/October 2026 dates in earlier versions are historical. The setting remains editable; do not treat October 25 as a configuration lock |
+| **Microsoft Docs** | [Manage advanced package uploads](https://learn.microsoft.com/copilot/manage/configure-copilot-advanced-package-uploads) |
 
 **What it does:** Controls which users in the organization can upload **advanced** agent and plugin packages to Microsoft 365 Copilot and Cowork — including uploads made through the [Microsoft 365 Agents Toolkit](https://learn.microsoft.com/en-us/microsoftteams/platform/toolkit/agents-toolkit-fundamentals). Admins can choose to allow all users, restrict uploads to specific users or Microsoft Entra ID groups, or block advanced uploads entirely.
 
@@ -606,8 +734,8 @@ This setting applies only to packages uploaded by members of your organization. 
 
 **Baseline Recommendation:** **Restrict advanced package uploads to a named security group of vetted developers/IT staff; do not leave this unconfigured**
 
-1. **Do not rely on the default.** The unconfigured state permits all users to upload advanced packages — this should be treated the same as any other "allow all" default in the Copilot agent ecosystem (see 2.6 Agents).
-2. **Configure before October 25, 2026** so the deliberate choice is in place before the default behavior formally locks in.
+1. **Do not rely on the default.** Record the saved audience and select **No users** or **Specific users or groups** unless tenant-wide uploads are approved.
+2. **Review now**, even if the setting was not configured during the original rollout. The October date has passed and is not a reason to leave access unchanged.
 3. Restrict uploads to a defined Entra ID group (e.g., a Copilot/agent developer group) rather than allowing tenant-wide self-service.
 4. Require any advanced package (actions-capable agent or MCP server) to go through the same review process as other Integrated Apps / Copilot Studio maker governance already established in section 2.6.
 5. Document the chosen configuration (allow all / restrict / block) as part of the organization's AI agent governance policy, alongside the existing agent vetting process.
@@ -620,19 +748,117 @@ This setting applies only to packages uploaded by members of your organization. 
 |---|---|
 | **Admin Location** | Copilot → Settings → Data access → Fabric data in Microsoft Copilot |
 | **Applies to** | Microsoft 365 Copilot |
-| **Default State** | Off by default |
+| **Default State** | **Enabled by default** for the Power BI grounding feature; verify the saved tenant audience |
+| **Options** | No users / All users / Specific groups |
+| **Microsoft Docs** | [Use Power BI data in Microsoft Copilot](https://learn.microsoft.com/copilot/manage/copilot-powerbi-copilot-chat) |
 
-**What it does:** Controls whether Microsoft 365 Copilot can access data stored in Microsoft Fabric — the unified analytics platform spanning data warehousing, lakehouses, data engineering, real-time analytics, and Power BI. When enabled, Copilot can ground its responses using data from Fabric workspaces the user has access to, similar to how Dataverse access is controlled in section 2.7.
+**What it does:** Controls Copilot grounding in Power BI reports and semantic models. The catalog says Fabric, but this is not blanket access to every Fabric workload or lakehouse. Existing Power BI permissions and applicable data security continue to govern access. The Fabric-side **Share Fabric data with your Microsoft 365 services** setting separately controls metadata discovery.
 
-**Security/Compliance Relevance:** High. Fabric typically houses an organization's most consolidated and sensitive analytical data — combined datasets spanning finance, sales, HR, and operations that may not exist in this aggregated form anywhere else. Connecting Copilot to Fabric expands the blast radius of any oversharing issue, since a single Fabric semantic model can span data that was previously siloed across separate source systems. Access is governed by Fabric workspace roles and item-level/OneLake data access controls — organizations must confirm these are correctly scoped (least privilege) before enabling Copilot grounding.
+**Security/Compliance Relevance:** High. A Power BI semantic model can combine sensitive information previously held in separate source systems. Review report/model permissions, workspace roles, and row-level/object-level security before approving grounding. Do not treat OneLake permissions alone as the access boundary for Power BI reports and models.
 
-**Baseline Recommendation:** **Disabled by default; enable only after a Fabric workspace access review**
+**Baseline Recommendation:** **Check the existing audience now; restrict or disable pending a Power BI/Fabric access review**
 
-Before enabling:
+Before approving access:
 1. Inventory Fabric workspaces and confirm workspace role assignments follow least privilege
-2. Review OneLake data access roles and any row-level/object-level security applied to sensitive semantic models
+2. Review report/model sharing and any row-level/object-level security applied to sensitive semantic models
 3. Confirm sensitivity labels are applied to Fabric items where supported
 4. Engage the data platform/BI team — this is not a decision for the Microsoft 365 admin alone, mirroring the Dataverse guidance in section 2.7
+
+Copilot query data is shared with Fabric for this integration and is subject to Fabric's commitments and Product Terms. Do not treat metadata-discovery settings as a substitute for the Copilot audience control or report/model access permissions.
+
+---
+
+### 2.13 Work IQ Data in Local Code Sessions (Frontier)
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → View all → Work IQ data in local Code sessions (Frontier) |
+| **Applies to** | Microsoft Copilot, Copilot Code |
+| **Default State** | Organizational data is **Off for local Code sessions**, **On for cloud sessions**, per current Code admin guidance |
+| **Microsoft Docs** | [Manage Copilot Code: feature controls](https://learn.microsoft.com/copilot/code/code-admin#control-which-features-are-available) |
+
+**What it does:** Controls the use of Work IQ / Microsoft Graph organizational context, such as documents and email, while building artifacts in a local Copilot Code session. Local execution does not mean model inference or data retrieval happens offline.
+
+**Security/Compliance Relevance:** Retrieved business context can become part of local files, generated code, logs, or repository content. Source permissions alone do not govern where generated output is later saved or published.
+
+**Baseline Recommendation:** **Keep local Work IQ access disabled unless an approved pilot requires it**
+
+Review this with execution location (3.5), GitHub connections (2.14), and automatic approval (3.6). If approved, require managed devices, review outbound destinations, and test that sensitive context is not copied into repositories or shared artifacts.
+
+---
+
+### 2.14 GitHub Account Connection in Code (Frontier)
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → View all → GitHub account connection in Code (Frontier) |
+| **Applies to** | Microsoft Copilot, Copilot Code |
+| **Default State** | GitHub connection **Off**; the separate allowed-connection list defaults to **Both** GitHub.com and GitHub Enterprise |
+| **Microsoft Docs** | [Manage Copilot Code](https://learn.microsoft.com/copilot/code/code-admin); [Work with GitHub in Copilot Code](https://learn.microsoft.com/copilot/code/code-github) |
+
+**What it does:** Lets users link a GitHub account for repository workflows in Code, including cloning, commits, pushes, and draft pull requests. GitHub linking is optional for Code itself. Connection-type/domain policies are separate from the connection switch.
+
+**Security/Compliance Relevance:** A linked account gives the workflow a route to source code and a publication destination. Personal repositories, broad repository authorizations, and organizational context copied into commits need explicit governance.
+
+**Baseline Recommendation:** **Disabled unless required; approve organizational accounts and required GitHub services only**
+
+Review the allowed GitHub connection types/domains, GitHub organization access, and repository permissions. Keep branch protection, secret scanning, and PR review in place. Enabling this does not enable Microsoft 365 sign-in or Work IQ access in GitHub Copilot CLI (1.15).
+
+---
+
+### 2.15 Azure DevOps Data in Microsoft Copilot
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → All settings → Azure DevOps data in Microsoft Copilot |
+| **Applies to** | Microsoft Copilot |
+| **Default State** | Not specified in the reviewed catalog documentation; inspect the tenant fly-out |
+| **Microsoft Docs** | [Configure Copilot data access](https://learn.microsoft.com/copilot/implement/configure-copilot-admin-center#configure-data-access); [Remote Azure DevOps MCP Server](https://learn.microsoft.com/azure/devops/mcp-server/remote-mcp-server) |
+
+**What it does:** Selects which users can use the available Azure DevOps integration. Microsoft's settings catalog directs admins to review the fly-out's data-sharing terms and links to the remote Azure DevOps MCP Server. Do not assume this switch automatically indexes all projects or configures an existing search connector.
+
+**Security/Compliance Relevance:** Project data can include source code, work items, and release details. MCP integrations may also expose write actions; tool availability, OAuth scopes, and the user's Azure DevOps permissions are separate controls.
+
+**Baseline Recommendation:** **Keep disabled or limited to an approved engineering pilot pending integration review**
+
+Confirm the available audience choices and actual integration type. Review project/repository permissions and requested scopes; prefer read-only access where the workflow permits it. Do not treat the catalog's data-access wording as proof that all underlying tools are read-only.
+
+---
+
+### 2.16 Copilot Response Sharing
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → View all → Copilot response sharing; current Learn instructions also use "Copilot sharing" |
+| **Applies to** | Microsoft Copilot and supported Microsoft 365 app sharing experiences |
+| **Default State** | Sharing **On** |
+| **Microsoft Docs** | [Manage content sharing for Microsoft Copilot](https://learn.microsoft.com/copilot/manage/microsoft-copilot-manage-content-sharing) |
+
+**What it does:** **Allow users to share Copilot responses** controls new sharing links for both entire sessions and individual responses, including their prompts. Source-file permissions remain unchanged, but the shared conversation itself can contain sensitive excerpts.
+
+**Security/Compliance Relevance:** Sharing generated content is a separate disclosure decision from access to the source document. The screenshot mentions sensitivity-label restrictions; confirm the actual label options in the tenant rather than assuming this setting enforces every source label or DLP policy automatically.
+
+**Baseline Recommendation:** **Disable new sharing until label handling, recipient access, and Purview audit behavior are tested**
+
+Where sharing is approved, test confidential and unlabeled examples with intended recipients. Turning sharing off prevents new links and hides Share; it does not remove independent conversation copies already continued by recipients or recall manually copied/exported content. Review existing disclosures separately.
+
+---
+
+### 2.17 Recommendations for Microsoft Copilot Licensing
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → Data access → Recommendations for Microsoft Copilot licensing, where available |
+| **Applies to** | Copilot licensing recommendations and the Copilot readiness report |
+| **Default State** | Not specified in the reviewed documentation; setting not visible in the supplied screenshot |
+| **Permissions** | Viewing recommendations also requires permission to manage user licenses |
+| **Microsoft Docs** | [Configure Copilot data access](https://learn.microsoft.com/copilot/implement/configure-copilot-admin-center#configure-data-access) |
+
+**What it does:** Manages licensing recommendations based on eligible Microsoft 365 activity. The Copilot readiness report displays those recommendations. This is a documentation-only coverage addition, not evidence that the tenant exposes or has enabled the setting.
+
+**Security/Compliance Relevance:** Usage-based recommendations can influence license allocation and expose employee activity information to report viewers. They do not replace a data-readiness assessment or approve a user's access.
+
+**Baseline Recommendation:** **Review if present; limit report access and keep license assignment subject to normal approval**
 
 ---
 
@@ -684,21 +910,26 @@ AI video generation is a newer, higher-risk capability than image generation. Th
 |---|---|
 | **Admin Location** | Shortcut to Microsoft Teams admin center (Teams meeting policies) |
 | **Applies to** | Copilot in Microsoft Teams |
-| **Default State** | Varies by Teams meeting policy |
+| **Default State** | `EnabledWithTranscript` is the documented policy default; inspect the policy assigned to each user |
+| **Microsoft Docs** | [Copilot in Teams meetings and events](https://learn.microsoft.com/microsoftteams/copilot-teams-transcription) |
 
-**What it does:** Controls how Copilot interacts with Teams meetings — specifically whether Copilot can be used only during a meeting (no transcript required) or during and after a meeting (transcript required for post-meeting access). Configured per Teams meeting policy using the `-Copilot` parameter:
-- `Enabled` — during meeting only
-- `EnabledWithTranscriptDefaultOn` — during and after; transcript on by default
-- `Disabled` — Copilot off
+**What it does:** Sets or enforces the organizer's Copilot meeting option through the Teams meeting policy's `-Copilot` parameter:
 
-**Security/Compliance Relevance:** High. Meeting transcripts are stored in Exchange Online and subject to eDiscovery, retention policies, and compliance holds. The choice to enable "during and after" implicitly enables transcript creation, which creates discoverable records of meeting content. Transcripts containing sensitive discussions are subject to your organization's information protection policies.
+| Policy value | Effect |
+|---|---|
+| `Enabled` | Defaults to Only during the meeting; organizer can choose During and after or Off |
+| `EnabledWithTranscript` | Defaults to During and after the meeting and enforces that option |
+| `EnabledWithTranscriptDefaultOn` | Defaults to During and after the meeting; organizer can choose Only during or Off |
+| `Disabled` | Defaults to Off; organizer can still choose Only during or During and after |
 
-** Baseline Recommendation:** **Set default to "Enabled" (during meeting only) for general population; "EnabledWithTranscriptDefaultOn" for roles where meeting summaries add significant value**
+**Security/Compliance Relevance:** High. `Enabled` is a default, not an enforced prohibition on saved transcripts. `Disabled` is not a hard tenant-wide block on Copilot. During-and-after use requires transcription to be started; the option alone is not proof that a transcript exists. Even with temporary speech-to-text and no saved transcript, prompts and responses can be retained under Purview policies.
 
-Avoid enabling transcript-dependent Copilot features for all users without first confirming that:
+**Baseline Recommendation:** **Use `Enabled` as the general-user default where appropriate; review transcription and retention separately**
+
+Use `EnabledWithTranscriptDefaultOn` only where saved-transcript workflows are approved. Do not describe either recommendation as guaranteed transcript prevention or creation. Validate:
 1. Retention policies for Teams transcripts are configured in Purview
-2. eDiscovery holds will capture transcripts
-3. Sensitivity labels can be applied to meeting recordings/transcripts
+2. eDiscovery and holds cover the relevant transcript and interaction records
+3. Recording/transcription access and applicable meeting labels match policy
 4. Employees have been informed that meeting content is captured
 
 ---
@@ -731,6 +962,88 @@ Sequence: (1) User access → scope to pilot group, (2) Agent and plugin access 
 
 ---
 
+### 3.5 Copilot Execution Location (Frontier)
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → View all → Copilot execution location (Frontier) |
+| **Applies to** | Microsoft Copilot, Copilot Code |
+| **Default State** | Code admin guidance lists **On (cloud only)**, conditional on configured billing |
+| **Microsoft Docs** | [Manage Copilot Code](https://learn.microsoft.com/copilot/code/code-admin) |
+
+**What it does:** Controls whether Code agent sessions run locally, in the cloud, or both. The screenshot uses a broader Copilot label; the verified policy behavior here is the documented Code execution-location control.
+
+**Security/Compliance Relevance:** Local execution introduces filesystem and command access on the endpoint. Cloud execution requires a review of the cloud runtime and its processing locations. Neither option, by itself, proves in-country inference or prevents context from reaching a model service.
+
+**Baseline Recommendation:** **Allow only the execution mode approved for the pilot; do not enable both without reviewing both**
+
+For local sessions, require managed devices and enforce the Code sandbox. Review outbound-host policy and access outside the selected project folder. Microsoft's device-policy guidance documents sandbox-required and allow-list-only outbound defaults; cloud sessions are not governed by those local sandbox policies. Pair this decision with Work IQ access (2.13) and auto-approve (3.6), then verify the effective runtime with a pilot user.
+
+---
+
+### 3.6 Automatic Approval in Copilot (Frontier)
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → View all → Automatic approval in Copilot (Frontier) |
+| **Applies to** | Microsoft Copilot, Copilot Code |
+| **Default State** | Code's **Auto-approve setting is On**, meaning users can choose auto-approval |
+| **Microsoft Docs** | [Manage Copilot Code: feature controls](https://learn.microsoft.com/copilot/code/code-admin#control-which-features-are-available) |
+
+**What it does:** Controls whether users can let Code auto-approve permissions instead of confirming individual actions. Availability being On does not mean every user session is already running with automatic approval.
+
+**Security/Compliance Relevance:** Removing confirmation gates reduces opportunities to catch an unintended command, external request, or file operation. Sandbox enforcement, access permissions, and audit records remain separate controls; auto-approval does not grant permission to bypass them.
+
+**Baseline Recommendation:** **Disable automatic approval for the general population; keep explicit action confirmation**
+
+If unattended workflows require auto-approval, approve a limited pilot only where the setting supports that scope. Document permitted actions, runtime isolation, destinations, and recovery procedures. Test a blocked action and a permitted action to confirm the policy applies; do not assume this Code control governs every agent's approval flow.
+
+---
+
+### 3.7 Build Apps in Copilot
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → View all → Build apps in Copilot |
+| **Applies to** | Cowork |
+| **Default State** | **All users** can build apps, subject to licensing, Cowork access, and usage-based billing prerequisites |
+| **Options** | All users / No users / Specific users and groups |
+| **Microsoft Docs** | [Build apps in Copilot Cowork](https://learn.microsoft.com/copilot/cowork/cowork-build-apps) |
+
+**What it does:** Controls who can create and edit interactive apps in Cowork. It is not the Copilot Studio maker control and does not disable app building in Code; Code availability must be governed separately.
+
+**Security/Compliance Relevance:** Generated apps can contain business context, use connectors, and be shared. Maker permission is only one part of governance: data-source authorization, connector actions, publication, and app sharing also need review.
+
+**Baseline Recommendation:** **Specific users and groups for approved makers; No users until app governance is ready**
+
+Review app inventory, ownership, connectors, and sharing in Copilot Managed Runtime. Disabling creation/editing does not remove existing apps: users can still open, share, or delete apps they already built. To stop an existing app being used, use the app inventory's block control. Test recipient access to the actual data; do not assume creation restrictions revoke previously shared content.
+
+---
+
+### 3.8 Browser Use in Microsoft Copilot
+
+| Field | Value |
+|---|---|
+| **Admin Location** | Copilot → Settings → View all → Browser use in Microsoft Copilot (screenshot); current docs also describe Cowork settings and a separate remote-browser control |
+| **Applies to** | Microsoft Copilot, Cowork |
+| **Default State** | Cowork local browser use is **Off** by default. The reviewed remote-browser article does not state a shipped default; inspect each control |
+| **Microsoft Docs** | [Cowork local browser](https://learn.microsoft.com/copilot/cowork/cowork-local-browser); [Copilot remote browser](https://learn.microsoft.com/copilot/manage/use-remote-browser-microsoft-copilot) |
+
+**What it does:** Allows an agent to act on websites on a user's behalf. Public guidance distinguishes two environments:
+
+| Environment | Access and control implications |
+|---|---|
+| **Local browser in Cowork** | Uses the user's Edge sign-ins, cookies, and sessions on their device. Configure the tenant browser control and applicable Edge policy, including `CopilotCoworkToolActionsEnabled`. |
+| **Remote browser in Copilot** | Uses an isolated cloud-hosted Edge session, without automatically inheriting local tabs, cookies, or saved passwords. Configure remote-browser availability and website allow/block lists separately. |
+
+**Security/Compliance Relevance:** Browser actions can submit forms, send information, or make changes in a signed-in service. This setting is separate from Bing web search (1.1), Edge sidebar availability (1.10), and Opal access (1.4). One switch must not be assumed to block all browser automation surfaces.
+
+**Baseline Recommendation:** **Keep browser actions disabled until an approved pilot has website and action controls**
+
+Open the tenant fly-out to establish which environment this catalog entry governs. For local browsing, review existing authenticated sessions and managed Edge restrictions. For remote browsing, configure approved sites and explicit exclusions. Require confirmation for sensitive actions and verify audit records with a test task. Local browser consent and remote browser consent are separate.
+
+---
+
 ## 4. Other Settings
 
 ---
@@ -757,7 +1070,7 @@ This is a quality-of-life setting. Upload a dictionary after piloting Teams meet
 
 | Field | Value |
 |---|---|
-| **Admin Location** | Copilot → Settings → Other settings → Copilot diagnostic logs |
+| **Admin Location** | Copilot → Settings → View all → Copilot feedback and diagnostic logs (December screenshot); Learn also uses "Copilot diagnostics logs" |
 | **Applies to** | Microsoft 365 Copilot |
 | **Default State** | Available to admins |
 
@@ -768,6 +1081,8 @@ This is a quality-of-life setting. Upload a dictionary after piloting Teams meet
 ** Baseline Recommendation:** **Use only for active support incidents; document each use; communicate to affected user before submitting**
 
 Establish an internal process requiring: (1) user awareness/consent before log submission, (2) Helpdesk ticket reference for each submission, and (3) a check that the prompts/responses in the logs do not contain classified or heavily regulated information before submitting.
+
+The screenshot's description also covers user feedback. Review the policies for user-submitted feedback and content inclusion separately from admin diagnostic submission; do not assume the support workflow configures those policies. See [Manage Microsoft feedback for your organization](https://learn.microsoft.com/privacy/microsoft-365/feedback/feedback-manage).
 
 ---
 
@@ -797,15 +1112,15 @@ This is a low-friction, high-value governance control. It reduces liability risk
 |---|---|
 | **Admin Location** | Copilot → Settings → Other settings → Copilot connector email notification |
 | **Applies to** | Microsoft 365 Copilot |
-| **Default State** | Off by default |
+| **Default State** | Not shown in the screenshot; verify in the fly-out |
 
-**What it does:** Allows Microsoft to send email notifications to administrators about issues, errors, or health events affecting Copilot connectors — the integrations between Copilot and external data sources or services. When enabled, admins receive proactive alerts when a connector encounters a problem rather than discovering the issue reactively when users report failures.
+**What it does:** The current catalog description is "Allow Microsoft to send email notifications about issues with Microsoft 365 Copilot connectors." Verify who receives these messages and which notification choices the fly-out exposes. The screenshot does not establish an administrator-only audience or configurable mailbox routing.
 
 **Security/Compliance Relevance:** Low — primarily an operational control. Timely notification of connector failures is relevant to security operations: a broken connector that was providing data for a Copilot agent or grounding response may silently degrade the quality or completeness of AI outputs. In environments where Copilot agents are in production use, connector health directly affects service reliability.
 
-**Baseline Recommendation:** **Enable; configure notifications to a shared admin mailbox or distribution group rather than an individual account**
+**Baseline Recommendation:** **Enable where appropriate after confirming recipients and message content**
 
-This is a straightforward operational notification with no meaningful security downside. The only risk is notification fatigue if connectors are unstable — monitor alert volume after enabling and address noisy connectors. Route notifications to a team mailbox (e.g., `m365-copilot-ops@domain.com`) rather than a named individual to avoid single points of failure for operational awareness.
+Assign an operational owner for connector health and support requests. If the setting supports recipient configuration, use a monitored team address; do not assume that option exists. Keep operational monitoring separate from this user/email communication preference.
 
 ---
 
@@ -829,41 +1144,54 @@ Point this at an internal page (e.g., intranet or SharePoint site) that explains
 
 ## 5. Summary Baseline Table
 
+These are recommended choices, not observed tenant values. The 44 rows include all 39 screenshot settings, four previously documented entries absent from the screenshot, and one additional control documented by Microsoft Learn. Unknown defaults and rollout differences are called out in the individual sections.
+
 | # | Setting | Category | Baseline | Security Recommendation | Priority | EU/EFTA Only |
 |---|---|---|---|---|---|---|
 | 1 | Web search for Microsoft 365 Copilot | User Access / Data Access | Enable with monitoring | ⚠️ Enable with caution — monitor for data leakage via grounded web results | Medium | No |
 | 2 | Pin Microsoft 365 Copilot Chat | User Access | Enable post-governance readiness | ✅ Low risk — cosmetic setting, enable after governance controls are in place | Low | No |
 | 3 | Pin Copilot apps to Windows taskbar | User Access | Enable post-governance readiness | ✅ Low risk — cosmetic setting, enable after governance controls are in place | Low | No |
-| 4 | Opal (Frontier) | User Access | **Disabled** | 🔴 Disable — frontier model with limited transparency; do not enable without risk assessment | High | No |
+| 4 | Opal (Frontier) | User Access | **Disabled** | 🔴 Restrict the experimental browsing agent to an approved pilot and permitted websites | High | No |
 | 5 | **Flexible inferencing during peak load periods** | User Access | **Disabled** (Do not allow) for regulated orgs | 🔴 Disable — allows data processing outside tenant region; regulatory and sovereignty risk | **Critical** | **Yes** |
 | 6 | Microsoft Copilot for Security | User Access | Configure audit in Security Copilot portal | ⚠️ Enable selectively — restrict to Security Operations team; configure audit logging | High | No |
 | 7 | M365 Copilot self-service purchases | User Access | **Do not allow** | 🔴 Disable — prevents uncontrolled license sprawl and shadow AI adoption | High | No |
-| 8 | M365 Copilot in admin centers | User Access | Enable; exclude via security group if needed | ⚠️ Enable with scoping — exclude non-admin staff to reduce attack surface | Medium | No |
+| 8 | Microsoft Copilot in admin centers | User Access | Approved admin workflows; scope/block current Admin agent in registry | ⚠️ Confirm privileged writes explicitly; maintain RBAC and workload auditing | High | No |
 | 9 | Copilot Frontier | User Access | **Disabled** | 🔴 Disable — same risk profile as Opal; no production use without formal approval | High | No |
 | 10 | Copilot in Edge | User Access | Configure Edge policy; enforce Entra sign-in | ⚠️ Enable with controls — enforce Entra sign-in to ensure Enterprise Data Protection applies | Medium | No |
 | 11 | Copilot in Bing, Edge, and Windows | User Access | Enforce Entra sign-in for EDP | 🔴 Enforce Entra sign-in — without it, interactions are treated as consumer and not protected | High | No |
 | 12 | Copilot pay-as-you-go billing | User Access | **Disable** unless scoped billing policy exists | 🔴 Disable — prevents unexpected cost exposure and uncontrolled consumption | High | No |
-| 13 | People Skills | Data Access | **Disabled** until DPIA/legal review | 🔴 Disable — exposes employee skill data to AI inference; GDPR/privacy risk | High | No |
+| 13 | People Skills in Microsoft Copilot | Data Access | Review current inferencing/visibility; disable or scope pending privacy approval | 🔴 Check now — inferencing is On for Copilot/Viva users after setup; not universally opt-in | High | No |
 | 14 | Data security and compliance | Data Access | Complete all Purview readiness steps | 🔴 Must complete before Copilot rollout — oversharing is the #1 Copilot security risk | Critical | No |
 | 15 | Copilot in Power Platform and Dynamics 365 | Data Access | Restrict makers; apply DLP policies | ⚠️ Restrict — limit maker access and enforce DLP policies to prevent data exfiltration | High | No |
-| 16 | AI providers (subprocessors) | Data Access | **Disabled** until legal/privacy review | 🔴 Disable — third-party AI processing introduces data residency and contractual risk | High | No |
+| 16 | AI providers operating as Microsoft subprocessors | Data Access | Explicit approved provider audience; disable/scope pending review | 🔴 Anthropic is On for most commercial tenants; review EU/EFTA/UK December 9 access expansion | High | No |
 | 17 | Agents | Data Access | Restrict to vetted agents only | 🔴 Restrict — only allow agents from a vetted and approved list; block third-party by default | High | No |
 | 18 | Copilot image generation | Copilot Actions | Enable with acceptable use policy | ⚠️ Enable with policy — publish acceptable use guidelines to prevent misuse | Medium | No |
 | 19 | Copilot video generation | Copilot Actions | **Disabled** until legal/governance review | 🔴 Disable — deepfake/IP risk; do not enable without legal sign-off | High | No |
-| 20 | Copilot in Teams meetings | Copilot Actions | Enabled (during only) for general users | ⚠️ Enable with scope — restrict to "during meeting only" to limit transcript exposure | Medium | No |
+| 20 | Copilot in Teams meetings | Copilot Actions | `Enabled` as general-user default where approved | ⚠️ This is not an enforced during-only restriction; review transcription and retention separately | Medium | No |
 | 21 | Copilot custom dictionary | Other Settings | Configure for terminology-heavy orgs | ✅ Low risk — improves output accuracy; no security concerns | Low | No |
-| 22 | Copilot diagnostic logs | Other Settings | Use only for active support incidents | ⚠️ Enable only when needed — diagnostic data may contain sensitive content; disable after use | Medium | No |
-| 23 | Copilot AI disclaimer | Other Settings | **Enable (Bold) + custom policy URL** | 🔴 Enable — legal and compliance requirement; users must see AI-generated content notice | High | No |
-| 24 | Screen and camera sharing | User Access | Enable with acceptable use policy and user awareness | ⚠️ Enable with controls — visual input can capture sensitive on-screen content; confirm Purview audit coverage | Medium | No |
+| 22 | Copilot feedback and diagnostic logs | Other Settings | Review feedback policies; limit admin diagnostic submissions to support cases | ⚠️ Submitted content can contain sensitive prompts/responses; review before sending | Medium | No |
+| 23 | Copilot AI disclaimer | Other Settings | **Enable (Bold) + custom policy URL** | ⚠️ Supports user awareness; does not by itself establish legal compliance | High | No |
+| 24 | Screen and camera sharing | Copilot Actions | Enable with acceptable use policy and user awareness | ⚠️ Review visual input and audit coverage; disabling this does not disable voice | Medium | No |
 | 25 | Copilot Release preferences: General Availability | User Access | **General Availability (standard)** | ⚠️ Stay on GA — targeted/early release reduces security review window for new capabilities | Medium | No |
 | 26 | Business Applications data in Work IQ available to Copilot *(renamed, formerly "Dataverse data available")* | Data Access | **On for all users by default** — restrict or disable pending Dataverse governance review | 🔴 **Check immediately** — default is All users, not Off as previously documented; Dataverse holds high-sensitivity business data; access control audit required | Critical | No |
 | 27 | AI providers operating as independent processors *(renamed, formerly "AI providers for other large language models")* | Data Access | **Disabled** | 🔴 Disable — non-subprocessor providers operate outside Microsoft trust boundary; full legal/DPA review required | Critical | No |
-| 28 | Experimental and preview AI models *(renamed, formerly "AI models in preview")* | Data Access | **Disabled** for production tenants | 🔴 Disable — preview models have incomplete security/compliance validation; pilot only with documented risk acceptance | High | No |
-| 29 | AI experiences enabled by usage-based billing | Data Access | **Disabled** until budget policy and billing controls are in place | ⚠️ Disable — financial and governance risk; require cost owner and spending alerts before enabling | Medium | No |
-| 30 | Copilot connector email notification | Other Settings | **Enable** (route to team mailbox) | ✅ Enable — operational notification with no security downside; prevents silent connector failures | Low | No |
-| 31 | **Advanced package uploads** *(new Sep 2026)* | Data Access | **Restrict to named security group** | 🔴 Restrict — unconfigured default allows all users to upload actions-capable agents/MCP servers; configure before Oct 25, 2026 | High | No |
-| 32 | **Fabric data in Microsoft Copilot** *(new Sep 2026)* | Data Access | **Disabled** until Fabric workspace access review | 🔴 Disable — Fabric aggregates high-sensitivity analytical data across the org; audit workspace roles before enabling | High | No |
+| 28 | Experimental and preview AI models *(renamed, formerly "AI models in preview")* | Data Access | **Disabled** for production; approved evaluation groups only | 🔴 Release readiness and data-processing terms are separate; review each model | High | No |
+| 29 | AI experiences enabled by usage-based billing | Data Access | Limit discovery during transition to replacement control | ⚠️ Deprecated discovery setting; actual access/spend is controlled by spending policies | Medium | No |
+| 30 | Copilot connector email notification | Other Settings | **Enable** after confirming actual recipients/options | ✅ Operational communication; do not assume custom mailbox routing exists | Low | No |
+| 31 | **Advanced package uploads** *(new Sep 2026)* | Copilot Actions | **Restrict to named security group** | 🔴 Inspect saved audience now; do not rely on historical defaults or expired deadlines | High | No |
+| 32 | **Fabric data in Microsoft Copilot** *(new Sep 2026)* | Data Access | Restrict/disable pending Power BI/Fabric access review | 🔴 Check now — Power BI grounding is enabled by default; review report/model permissions | High | No |
 | 33 | **Custom link for blocked Microsoft Copilot app** *(new Sep 2026)* | Other Settings | Configure with internal FAQ/rollout link | ✅ Low risk — improves user communication, no access control impact | Low | No |
+| 34 | GitHub Copilot access (Frontier) | User Access | Restrict pending developer/Work IQ review | 🔴 Confirm fly-out options and default; separate CLI access from Code account linking | High | No |
+| 35 | Access requests to usage-based billing experiences | User Access | Specific users/groups or No users with service-desk route | ⚠️ Requests default to All users; requests do not assign spending policies | Medium | No |
+| 36 | Work IQ data in local Code sessions (Frontier) | Data Access | **Disabled** unless approved pilot needs it | 🔴 Local default is Off, cloud organizational data default is On; review output destinations | High | No |
+| 37 | GitHub account connection in Code (Frontier) | Data Access | **Disabled** unless approved repository workflow needs it | 🔴 Review account and connection-type/domain policies; prevent publication to unapproved repositories | High | No |
+| 38 | Azure DevOps data in Microsoft Copilot | Data Access | Disabled or approved engineering pilot | 🔴 Confirm integration/default; review project permissions and possible write tools | High | No |
+| 39 | Copilot response sharing | Data Access | **Disabled** pending label/recipient tests | 🔴 Default On; disabling new sharing does not recall recipients' copies | High | No |
+| 40 | Copilot execution location (Frontier) | Copilot Actions | Approved local or cloud mode only | 🔴 Code defaults to cloud-only with billing; local sandbox policies do not govern cloud sessions | High | No |
+| 41 | Automatic approval in Copilot (Frontier) | Copilot Actions | **Disabled** for general users | 🔴 Code auto-approve availability defaults On; retain explicit action confirmation | High | No |
+| 42 | Build apps in Copilot | Copilot Actions | Approved maker group only | 🔴 Default All users in Cowork; disabling creation does not block existing apps | High | No |
+| 43 | Browser use in Microsoft Copilot | Copilot Actions | **Disabled** until scoped pilot is approved | 🔴 Review local authenticated sessions and remote-browser site policy separately | High | No |
+| 44 | Recommendations for Microsoft Copilot licensing *(docs only; not observed)* | Data Access | Review if present; restrict report access | ⚠️ Recommendations do not approve license assignment or establish data readiness | Low | No |
 
 ---
 
@@ -886,17 +1214,31 @@ Before enabling Copilot broadly, confirm each of the following:
 - [ ] Teams meeting policy reviewed and Copilot transcript behavior configured
 - [ ] AI acceptable use policy published and communicated to users
 - [ ] Training completed for Copilot users (Microsoft Copilot adoption hub or equivalent)
-- [ ] **Advanced package uploads** configured to a named security group (not left as unconfigured/allow-all) — deadline October 25, 2026 before default behavior locks in
+- [ ] **Advanced package uploads** saved to a named security group or No users; current audience verified rather than relying on the historical October rollout deadline
 - [ ] **Business Applications data in Work IQ available to Copilot** checked directly — default is **On for all users**, not off; restrict or disable pending Dataverse governance review
 - [ ] **Agent and plugin access** reviewed — if external publishers are allowed, confirm it's set to "Only certified external publishers," not "All external publishers"
-- [ ] **Fabric data in Microsoft Copilot** reviewed against Fabric workspace role assignments before enabling
+- [ ] **Fabric data in Microsoft Copilot** audience checked now (Power BI grounding is enabled by default); report/model permissions and Fabric metadata sharing reviewed separately
+- [ ] **People Skills** inferencing and visibility reviewed for Copilot/Viva users and any E3/E5 expansion; privacy approval recorded
+- [ ] **AI provider subprocessors** reviewed directly; approved audience explicitly saved, with EU/EFTA/UK Anthropic app-only/no-selection changes reviewed before **December 9, 2026**
+- [ ] **Independent-processor and preview models** reviewed by model and terms; ordinary provider approval not reused for models with provider data retention
+- [ ] **GitHub Copilot access (Frontier)** fly-out captured; Microsoft 365 sign-in, Work IQ authorization, terms, and billing tested for the approved pilot
+- [ ] **Work IQ data in local Code sessions** deliberately enabled or disabled; generated-file and repository disclosure risks reviewed
+- [ ] **GitHub account connection in Code** and allowed connection types/domains reviewed; repository access kept separate from CLI sign-in
+- [ ] **Azure DevOps data** audience and integration type recorded; OAuth scopes, project permissions, and any write tools reviewed
+- [ ] **Copilot execution location** deliberately chosen; local sandbox and outbound-host policies tested where local execution is allowed
+- [ ] **Automatic approval in Copilot** disabled for general users, or a scoped exception documented and tested
+- [ ] **Build apps in Copilot** restricted to approved makers; existing apps and sharing reviewed separately
+- [ ] **Browser use** local/remote controls identified, approved sites recorded, and sensitive-action approval/audit behavior tested
+- [ ] **Copilot response sharing** reviewed, including available label options, recipient access, new-link blocking, and existing-copy limitations
+- [ ] **Usage-billing discovery** transition reviewed; access-request audience and actual spending-policy assignments configured separately
+- [ ] **Microsoft 365 Admin agent** deployment/blocking decision recorded; privileged confirmation and workload audit behavior verified
 - [ ] **[EU/EFTA only]** Flexible inferencing setting audited and documented — default changed to **On** April 17, 2026; disable for regulated industries unless DPO/legal has approved cross-boundary processing with documented transfer mechanism
 
 ---
 
 ## 7. References
 
-- [Manage Microsoft 365 Copilot scenarios in the Microsoft 365 admin center](https://learn.microsoft.com/copilot/microsoft-365/microsoft-365-copilot-page)
+- [Configure Microsoft Copilot settings in the Microsoft 365 admin center](https://learn.microsoft.com/copilot/implement/configure-copilot-admin-center)
 - [Business Applications in Work IQ default settings](https://learn.microsoft.com/power-platform/admin/business-applications-work-iq/default-settings#cascading-control-settings)
 - [Configure a secure and governed foundation for Microsoft 365 Copilot](https://learn.microsoft.com/copilot/microsoft-365/configure-secure-governed-data-foundation-microsoft-365-copilot)
 - [Microsoft Purview data security and compliance protections for generative AI apps](https://learn.microsoft.com/en-us/purview/ai-microsoft-purview)
@@ -904,7 +1246,7 @@ Before enabling Copilot broadly, confirm each of the following:
 - [Turn on AI disclaimers in Microsoft 365 Copilot](https://learn.microsoft.com/copilot/microsoft-365/microsoft-365-ai-disclaimers)
 - [Get started with Opal in Microsoft 365 Copilot](https://learn.microsoft.com/copilot/microsoft-365/opal-settings-manage)
 - [Manage agents in the Microsoft 365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/manage-copilot-agents-integrated-apps)
-- [Manage Microsoft Copilot Settings — Advanced package uploads](https://learn.microsoft.com/en-gb/microsoft-365/copilot/microsoft-365-copilot-page#advanced-package-uploads)
+- [Manage advanced package uploads](https://learn.microsoft.com/copilot/manage/configure-copilot-advanced-package-uploads)
 - [Agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agents-overview)
 - [Microsoft 365 Agents Toolkit Overview — Teams](https://learn.microsoft.com/en-us/microsoftteams/platform/toolkit/agents-toolkit-fundamentals)
 - [Manage Microsoft 365 Copilot in Teams meetings and events](https://learn.microsoft.com/en-us/microsoftteams/copilot-teams-transcription)
@@ -912,3 +1254,21 @@ Before enabling Copilot broadly, confirm each of the following:
 - [Flex Routing Dilemma for European Copilot Customers — Office 365 IT Pros](https://office365itpros.com/2026/04/07/flex-routing-copilot-europe/)
 - [EU Data Boundary countries and datacenter locations](https://learn.microsoft.com/en-us/privacy/eudb/eu-data-boundary-learn#eu-data-boundary-countries-and-datacenter-locations)
 - [Ongoing partial data transfers — EU Data Boundary](https://learn.microsoft.com/en-us/privacy/eudb/eu-data-boundary-ongoing-partial-transfers)
+- [Manage Copilot Code for your organization (Frontier)](https://learn.microsoft.com/copilot/code/code-admin)
+- [Work with GitHub in Copilot Code (Frontier)](https://learn.microsoft.com/copilot/code/code-github)
+- [Connect GitHub Copilot CLI to Work IQ](https://learn.microsoft.com/microsoft-365/copilot/extensibility/work-iq/mcp/quickstart/github-copilot-cli)
+- [Access requests to usage-based billing experiences](https://learn.microsoft.com/copilot/implement/request-access-usage-based-billing-experiences)
+- [Deprecated discovery setting for AI experiences enabled by usage-based billing](https://learn.microsoft.com/copilot/implement/discovery-setting-ai-experiences)
+- [Claude models from Anthropic in Microsoft Online Services](https://learn.microsoft.com/copilot/implement/connect-to-ai-subprocessor)
+- [EU/EFTA/UK Claude app-only setting and December 9, 2026 changes](https://learn.microsoft.com/copilot/implement/copilot-anthropic-apps)
+- [Manage preview AI models](https://learn.microsoft.com/copilot/implement/manage-preview-ai-models)
+- [People Skills privacy, sharing, and access controls](https://learn.microsoft.com/copilot/manage/people-skills-sharing-inferencing-controls)
+- [People Skills library and license-specific inferencing controls](https://learn.microsoft.com/copilot/manage/people-skills-manage-skills-library)
+- [Use Power BI data in Microsoft Copilot](https://learn.microsoft.com/copilot/manage/copilot-powerbi-copilot-chat)
+- [Manage content sharing for Microsoft Copilot](https://learn.microsoft.com/copilot/manage/microsoft-copilot-manage-content-sharing)
+- [Build apps in Copilot Cowork](https://learn.microsoft.com/copilot/cowork/cowork-build-apps)
+- [Use the local browser with Copilot Cowork](https://learn.microsoft.com/copilot/cowork/cowork-local-browser)
+- [Use a remote browser with Microsoft Copilot](https://learn.microsoft.com/copilot/manage/use-remote-browser-microsoft-copilot)
+- [Set up the remote Azure DevOps MCP Server](https://learn.microsoft.com/azure/devops/mcp-server/remote-mcp-server)
+- [Use Microsoft 365 Admin agent](https://learn.microsoft.com/copilot/manage/copilot-ai-admin-agent)
+- [Manage Microsoft feedback for your organization](https://learn.microsoft.com/privacy/microsoft-365/feedback/feedback-manage)
