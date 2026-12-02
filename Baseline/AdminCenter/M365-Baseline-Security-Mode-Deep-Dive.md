@@ -1,7 +1,7 @@
 # Microsoft 365 Baseline Security Mode — Deep Dive Guide
 
 **Prepared by:** Jon Hope | M365 Security Configuration Management
-**Last Updated:** April 2026
+**Last Updated:** December 1, 2026
 **Audience:** IT Administrators, Security Teams, Decision Makers
 **Source:** [Microsoft Learn — Baseline Security Mode Settings](https://learn.microsoft.com/microsoft-365/baseline-security-mode/baseline-security-mode-settings)
 
@@ -19,10 +19,16 @@ It covers:
 - Microsoft 365 Apps (formerly Office)
 - SharePoint and OneDrive
 - Microsoft Teams
+- Microsoft Intune and Power Platform
+- Microsoft Purview
 
 > **Important:** Baseline Security Mode uses **role-based access control (RBAC)**. Only administrators with the appropriate workload-specific roles (Security Administrator, SharePoint Administrator, Exchange Administrator, Teams Administrator, or Office Apps Administrator) can manage the settings within their scope. You need Conditional Access Administrator or Security Administrator roles to manage Entra-related settings.
 
 > **Note for Tenants Active November 2025 – February 2026:** A known Microsoft bug may have created draft Conditional Access policies in a disabled state during this window. These are not a security incident. Microsoft has committed to removing any unintentionally created drafts.
+
+Microsoft's [settings catalogue](https://learn.microsoft.com/microsoft-365/baseline-security-mode/baseline-security-mode-settings) was updated November 17, 2026. It lists 46 entries across Authentication, Applications, Files, and Room devices; the device enrollment MFA entry appears in two sections. The additions below describe the published recommendations, not proof that every control is available or enabled in a particular tenant.
+
+> **Tenant status:** The red, green, and gray labels in Sections 1–3 are observations from April 2026, not a current assessment. Recheck each setting and impact report in the admin center before acting. Newly documented settings have not been checked against this tenant.
 
 ---
 
@@ -31,14 +37,16 @@ It covers:
 Each setting below is documented with:
 - **What it does** — Plain-language explanation of the control
 - **Why it matters** — The attack vector(s) it addresses
-- **Current status** — As observed in your tenant (At Risk / Meets Standard / Not Applicable)
+- **Status** — The April 2026 tenant observation where available; new entries are not assessed
 - **How to enable** — Where to configure it and what role is required
 - **Considerations** — Known dependencies, compatibility warnings, or deployment notes
-- **Framework alignment** — Relevant CIS, NIST, or Microsoft Zero Trust references
+- **Framework alignment** — Relevant CIS, NIST, or Microsoft Zero Trust references where specified
+
+The newer Applications section uses a compact inventory with links to Microsoft's setting-specific guidance and rollout considerations.
 
 ---
 
-## Section 1: Authentication (12 Settings)
+## Section 1: Authentication (21 Settings)
 
 Authentication settings protect how users and applications prove their identity to Microsoft 365 services. Weaknesses in authentication are the #1 path attackers use to gain initial access to an organization.
 
@@ -53,14 +61,14 @@ Authentication settings protect how users and applications prove their identity 
 | **Required Role** | Security Administrator or Conditional Access Administrator |
 
 #### What It Does
-This setting creates a Conditional Access policy that requires **phishing-resistant MFA** for accounts assigned privileged administrative roles when they access Microsoft admin portals and all cloud applications. Standard MFA (SMS codes, push notifications, TOTP) is *not* sufficient for this control — it specifically requires:
+The BSM setting protects privileged administrators accessing Microsoft admin portals with **phishing-resistant MFA**. Microsoft's linked Conditional Access guidance also describes a separately configured policy targeting **all resources**; check the actual policy assignments rather than assuming BSM uses that broader scope. Standard MFA (SMS codes, push notifications, TOTP) is not sufficient for phishing-resistant strength. Supported methods include:
 
 - **Passkeys (FIDO2 security keys)**
 - **Windows Hello for Business**
-- **Microsoft Entra Certificate-Based Authentication (CBA)**
+- **Microsoft Entra Certificate-Based Authentication (CBA)** configured to satisfy phishing-resistant MFA
 - **Passkeys in Microsoft Authenticator**
 
-The 14 targeted admin roles include: Global Administrator, Application Administrator, Authentication Administrator, Billing Administrator, Cloud Application Administrator, Conditional Access Administrator, Exchange Administrator, Helpdesk Administrator, Password Administrator, Privileged Authentication Administrator, Privileged Role Administrator, Security Administrator, SharePoint Administrator, and User Administrator.
+Microsoft recommends including at least these 14 roles in the linked Conditional Access guidance: Global Administrator, Application Administrator, Authentication Administrator, Billing Administrator, Cloud Application Administrator, Conditional Access Administrator, Exchange Administrator, Helpdesk Administrator, Password Administrator, Privileged Authentication Administrator, Privileged Role Administrator, Security Administrator, SharePoint Administrator, and User Administrator. Check the BSM policy's actual assignments.
 
 #### Why It Matters
 Admin accounts are the highest-value targets in any M365 environment. Traditional MFA methods are increasingly defeated by:
@@ -69,7 +77,7 @@ Admin accounts are the highest-value targets in any M365 environment. Traditiona
 - **MFA fatigue / push bombing** — Attackers send repeated MFA push requests until an admin inadvertently approves
 - **SIM swapping** — Bypasses SMS-based MFA entirely
 
-Phishing-resistant methods (FIDO2, WHfB, CBA) use **hardware-bound cryptographic keys** tied to the specific origin URL. They cannot be phished remotely because the authentication ceremony requires physical possession of the credential and validates the relying party before signing.
+Phishing-resistant methods use cryptographic authentication designed to resist credential relay or impersonation. Passkey key storage and device binding vary by implementation, so verify your organization's authenticator and key-protection requirements.
 
 According to Microsoft's own Secure Future Initiative data, **100% of user accounts** at Microsoft are now protected with phishing-resistant MFA. This is Microsoft's current internal standard — it should be yours too.
 
@@ -77,7 +85,7 @@ According to Microsoft's own Secure Future Initiative data, **100% of user accou
 1. Navigate to **Entra Admin Center → Entra ID → Conditional Access → Policies → New Policy**
 2. **Or** enable directly through **M365 Admin Center → Baseline Security Mode**
 3. Target: Directory roles (the 14 listed above)
-4. Exclude: Break-glass emergency access accounts (required — do this before enabling)
+4. Exclude: Break-glass emergency access accounts, following your tested recovery plan
 5. Grant control: **Require authentication strength → Phishing-resistant MFA strength**
 6. Start in **Report-Only mode** to assess impact, then switch to **On**
 
@@ -105,7 +113,7 @@ According to Microsoft's own Secure Future Initiative data, **100% of user accou
 Creates a Conditional Access policy that **blocks all sign-in attempts using legacy authentication protocols** — older protocols that do not support modern authentication or MFA. Specifically, this targets:
 
 - Exchange ActiveSync (EAS) clients using basic auth
-- IMAP, POP3, SMTP AUTH
+- IMAP, POP3, and SMTP AUTH when using legacy/basic authentication; these protocols can also support OAuth
 - Older Office clients (pre-2013) not supporting MSAL
 - Any client app classified as "Other clients" in Entra sign-in logs
 
@@ -158,7 +166,7 @@ Prevents administrators and developers from adding new **password (client secret
 Client secrets are static, long-lived passwords used by applications to authenticate to Entra ID. They represent significant security risks:
 
 - They are often stored insecurely in code repositories, config files, or CI/CD pipelines
-- They don't expire by default (or are set to very long expiry windows)
+- Long expiry windows and inconsistent rotation can leave credentials exposed for extended periods
 - They can be shared across environments (dev, staging, prod) creating broad blast radius
 - If compromised, attackers gain application-level access, often with broad permissions to Microsoft Graph or other APIs
 - Unlike human accounts, app credentials bypassed many Conditional Access controls historically
@@ -194,7 +202,7 @@ Restricts the ability of end users to grant OAuth consent to third-party applica
 - Applications on the **Microsoft 365 Certified app list** (verified by Microsoft)
 - Applications requesting only **low-risk permissions**
 
-All other consent requests are blocked and must go through an **admin consent workflow** for approval.
+Requests outside the allowed policy require administrator consent. If you enable the separate **admin consent workflow**, users can submit requests for review.
 
 #### Why It Matters
 Illicit consent grant attacks (also called OAuth phishing) are a significant and underappreciated threat. In these attacks:
@@ -204,18 +212,18 @@ Illicit consent grant attacks (also called OAuth phishing) are a significant and
 3. If they consent, the attacker gains persistent, token-based access to M365 data — **without ever needing the user's password or MFA**
 4. Because OAuth tokens are long-lived, access persists even after the user changes their password
 
-This attack is especially insidious because it appears as a legitimate Microsoft consent screen. Without this control, any user can grant any third-party app access to their M365 data.
+This attack is especially insidious because it appears as a legitimate Microsoft consent screen. Without an appropriately restricted consent policy, users may be able to grant permissions that expose their data. The permissions that can be granted still depend on the tenant's consent policy and the permissions requested.
 
 #### How to Enable
-1. Entra Admin Center → Enterprise Applications → Consent and Permissions → User Consent Settings
-2. Select: "Allow user consent for apps from verified publishers, for selected permissions"
-3. Enable the admin consent workflow so users can request approval for apps outside the allowed list
-4. Review existing app consent grants via the App Governance portal or Microsoft Defender for Cloud Apps
+1. Review the BSM setting and its impact report in the Microsoft 365 admin center.
+2. Verify the resulting consent policy in Entra Admin Center → Enterprise Applications → Consent and Permissions. Microsoft describes this BSM setting as allowing low-risk permissions for single-tenant apps or Microsoft 365 certified apps; do not assume the separately named verified-publisher option is identical.
+3. Configure the admin consent workflow if users need to request approval for other apps.
+4. Review existing app consent grants through your available governance tools.
 
 #### Considerations
 - Communicate the change to users — they will start seeing "approval required" prompts for new apps
 - Review and configure the admin consent request workflow so legitimate app requests can be processed efficiently
-- Use the **App Governance add-on** (included with Microsoft 365 E5 Compliance) for deeper visibility into OAuth app activity
+- Consider the **App Governance add-on** for deeper visibility into OAuth app activity; verify licensing for your tenant
 
 #### Framework Alignment
 - CIS Microsoft 365 Foundations Benchmark: Control 1.2.2
@@ -242,7 +250,7 @@ EWS is a powerful, legacy API originally designed for rich client applications a
 - **Data exfiltration:** A compromised account with EWS access can silently extract entire mailboxes, calendar data, and contacts programmatically
 - **Spear phishing enablement:** Attackers use harvested email content to craft highly convincing follow-on phishing emails
 - **Identity spoofing:** EWS enables sending mail as other users (with sufficient permissions), facilitating business email compromise (BEC)
-- **Legacy attack path:** EWS supports basic authentication in some configurations, bypassing modern auth protections
+- **Legacy attack path:** EWS continues to expose mailbox data to authorized applications even when they use modern authentication
 
 The modern replacement for EWS is **Microsoft Graph API**, which supports OAuth 2.0 and enables much more granular permission scoping.
 
@@ -255,22 +263,20 @@ Set-OrganizationConfig -EwsEnabled $false
 #### Considerations
 > **⚠️ High Impact Warning:** Disabling EWS will break some first-party Microsoft features.
 
-- **Office Add-ins** (Word, Excel, PowerPoint, Outlook add-ins) may stop working on older builds. Build **16.0.19127** or later is required.
-  - Current Channel: Available now
-  - Monthly Enterprise Channel: October 2025
-  - Semi-Annual Enterprise Channel: January 2026
+- Microsoft's November 2026 guidance lists minimum **Windows Win32** builds of **16.0.20430.20092** for Microsoft 365 Apps across Current, Monthly Enterprise, and Semi-Annual channels, and **16.0.17932.20976** for Office LTSC 2024. Older builds can disrupt Outlook features and Office add-ins; verify deployment channels and builds before blocking EWS.
 - **Teams Panels** require Teams app version 1449/1.0.97.2025120101 (September 2025) or later to avoid disruption
 - Run an **impact report** in Baseline Security Mode before enabling to identify affected users
-- EWS access can also be scoped per-user if a blanket block is not feasible:
+- Review cross-tenant calendar sharing, free/busy and MailTips, Power Query's Exchange connector across supported hosts, and hybrid or Dynamics dependencies listed in [Microsoft's EWS impact guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/baseline-security-mode-settings#exchange-web-services-requirements).
+- EWS can also be disabled for an individual mailbox when organization-wide EWS access remains enabled. A mailbox setting does not override an organization-wide block:
   ```powershell
   Set-CasMailbox -Identity user@domain.com -EwsEnabled $false
   ```
 
 > **🍎 Apple Mail Dependency — Review Before Enabling**
 >
-> The BSM impact report for EWS commonly surfaces high call volumes from Application ID **`f8d98a96-0999-43f5-8af3-69971c7bb423`** — this is **Apple Internet Accounts**, the Entra-registered identity used by native Apple Mail, Calendar, and Contacts on **iOS, iPadOS, and macOS**.
+> If an EWS impact report identifies **Apple Internet Accounts** (Application ID **`f8d98a96-0999-43f5-8af3-69971c7bb423`**), review the observed usage before changing access. Apple devices and apps can use different protocols for different functions.
 >
-> **Important distinction:** This application uses **modern authentication (OAuth)** — it is not a legacy auth problem. However, it still communicates over the EWS protocol rather than Microsoft Graph. Disabling EWS org-wide will **immediately break email, calendar, and contacts sync for all users relying on the native Apple mail stack**, regardless of their auth method.
+> **Important distinction:** OAuth does not by itself tell you which Exchange protocol an app uses. An EWS block affects its EWS-dependent functions even when it uses modern authentication; do not assume every native Apple Mail, Calendar, or Contacts function uses EWS. Confirm the affected app IDs, users, and operations in the [EWS usage report](https://learn.microsoft.com/microsoft-365/admin/activity-reports/ews-usage) and test the actual clients.
 >
 > The SOAP actions typical of this app and what they mean:
 >
@@ -283,15 +289,15 @@ Set-OrganizationConfig -EwsEnabled $false
 > | `GetItem` | Fetching email body/content after sync identifies a change |
 > | `Subscribe` | Establishing streaming notification subscriptions |
 >
-> High call volume from a single App ID is expected and normal — each Apple device runs these sync cycles continuously in the background. 50 users with iPhones, iPads, and Macs will generate tens of thousands of EWS calls per week.
+> High call volume can reflect recurring synchronization. Use the report and client testing to identify the actual affected devices and workflows.
 >
 > **Before enabling the EWS block, choose a path:**
 >
-> - **Option A — Enforce Outlook:** Disable EWS and require all users to use **Outlook for iOS** and **Outlook for Mac**, which use Microsoft Graph and are unaffected. Enforce via Intune app protection policy. This is the recommended long-term posture.
-> - **Option B — Scope EWS by application:** Rather than a blanket org-wide block, whitelist Apple Internet Accounts while blocking all other EWS consumers. This requires per-application EWS scoping via PowerShell.
-> - **Option C — Audit scope first:** Query Entra sign-in logs filtered on App ID `f8d98a96-0999-43f5-8af3-69971c7bb423` to identify the number of distinct affected users before making any change. Navigate to **Entra Admin Center → Monitoring & Health → Sign-in Logs → Add filter: Application = Apple Internet Accounts**.
+> - **Option A — Migrate affected clients and integrations:** Validate replacements with the application's vendor, including calendar, contacts, and add-in workflows.
+> - **Option B — Temporary AppID allow list:** If EWS is still required, review [`EWSAllowedAppIDs`](https://techcommunity.microsoft.com/blog/exchange/introducing-ewsallowedappids-preparing-for-the-final-phase-of-ews-retirement/4529471) and the tenant's `EWSEnabled` setting. An allow list does not override an organization-wide `EWSEnabled = False` block, and existing user-agent restrictions can still apply.
+> - **Option C — Audit first:** Use the EWS usage report and app inventory to identify affected users and applications. Entra sign-in logs alone do not establish which operations use EWS.
 >
-> Do not enable the EWS block until one of these paths is in place.
+> Exchange Online began phased EWS disablement in October 2026; Microsoft plans to fully disable EWS in April 2027. Any temporary exception needs a migration deadline. This retirement does not apply to on-premises Exchange Server. See [Microsoft's retirement timeline](https://learn.microsoft.com/exchange/clients-and-mobile-in-exchange-online/deprecation-of-ews-exchange-online).
 
 #### Framework Alignment
 - Microsoft recommended hardening for Exchange Online
@@ -314,7 +320,7 @@ This is the application-layer complement to the Entra-level legacy auth block (S
 
 Credential theft through basic auth prompts is a common attack vector, especially on unsecured networks where credentials can be intercepted in transit.
 
-**Your tenant currently meets this standard — maintain this configuration.**
+The April 2026 snapshot showed this setting as meeting the standard; verify its current status.
 
 ---
 
@@ -333,7 +339,7 @@ When a user opens a file over HTTP or FTP, all data — including the file conte
 
 This setting enforces **HTTPS-only** file access from Microsoft 365 applications, ensuring all file transport is encrypted.
 
-**Your tenant currently meets this standard — maintain this configuration.**
+The April 2026 snapshot showed this setting as meeting the standard; verify its current status.
 
 ---
 
@@ -354,7 +360,7 @@ FPRPC is an outdated protocol no longer in active development, but its presence 
 
 Microsoft 365 apps now default to **HTTPS** for remote file access. This setting ensures users cannot override that default and fall back to the legacy FPRPC path.
 
-**Your tenant currently meets this standard — maintain this configuration.**
+The April 2026 snapshot showed this setting as meeting the standard; verify its current status.
 
 ---
 
@@ -371,11 +377,11 @@ Prevents applications and browsers from using the **legacy Relying Party Suite (
 #### Why It Matters
 RPS is a legacy SharePoint authentication mechanism that, like other legacy protocols, does not support MFA. Applications (including non-Microsoft ones) using RPS to access SharePoint are susceptible to brute-force and phishing attacks.
 
-This setting provides impact reporting showing which users are accessing SharePoint/OneDrive via RPS, including timestamps and specific resources accessed — enabling proactive identification of legacy clients or integrations that need to be modernized.
+Microsoft states that legacy browser authentication was deprecated for enterprise tenants in October 2025, the RPS protocol no longer functions, and the setting can no longer be set to `true`. Treat historical impact data accordingly; do not plan a new dependency on RPS.
 
 > **Note:** Changes may take up to 24 hours to propagate.
 
-**Your tenant currently meets this standard — maintain this configuration.**
+The April 2026 snapshot showed this setting as meeting the standard; verify its current status.
 
 ---
 
@@ -396,7 +402,7 @@ This setting complements the Entra-level legacy auth block by covering the Share
 
 > **Note:** Changes may take up to 24 hours to propagate.
 
-**Your tenant currently meets this standard — maintain this configuration.**
+The April 2026 snapshot showed this setting as meeting the standard; verify its current status.
 
 ---
 
@@ -409,7 +415,7 @@ This setting complements the Entra-level legacy auth block by covering the Share
 | **Required Role** | SharePoint Administrator |
 
 #### What It Does
-**Permanently disables** the ability to add new custom scripts to OneDrive and SharePoint sites. Existing custom scripts will also be blocked from running. The recommended alternative is the **SharePoint Framework (SPFx)**, which provides a governed, sandboxed extension model.
+Blocks adding new custom scripts to OneDrive and SharePoint sites. Microsoft's [custom script guidance](https://learn.microsoft.com/sharepoint/allow-or-prevent-custom-script) says that many previously created items continue to work after scripts are blocked, while SPFx web parts marked `requiresCustomScript: true` no longer appear. Test affected sites instead of assuming every existing script stops running. SharePoint Framework is the recommended development model for supported extensions.
 
 #### Why It Matters
 Custom scripts in SharePoint are a significant governance and security risk:
@@ -419,19 +425,16 @@ Custom scripts in SharePoint are a significant governance and security risk:
 - Custom scripts run in the context of the authenticated user, meaning a script can perform any action the user can perform
 - They can be introduced by any site owner or contributor who has been granted script permission — creating wide lateral risk
 
-The SharePoint Framework provides equivalent customization capability within a secure, managed container that can be reviewed, approved, and monitored through the tenant app catalog.
+SharePoint Framework provides a supported extension model, but existing customizations still need compatibility testing and review.
 
-> **⚠️ This is a permanent change.** Once enabled, new custom scripts cannot be added. Plan migration to SPFx before enabling.
+> **⚠️ Plan migration before enabling.** Microsoft describes BSM as a way to permanently block new custom scripts. Site-level temporary allowances and their 24-hour reset behavior are separate controls; verify the current interaction with BSM before relying on an exception.
 
 #### How to Enable
 Via Baseline Security Mode or via PowerShell:
 ```powershell
 Set-SPOSite -Identity <siteurl> -DenyAddAndCustomizePages 1
 ```
-For tenant-wide enforcement:
-```powershell
-Set-SPOTenant -DenyAddAndCustomizePages 1
-```
+For a tenant-wide block of new scripts, use the BSM setting and consult the linked Microsoft guidance. A site-level command is not equivalent to the BSM tenant-wide control.
 
 #### Framework Alignment
 - SharePoint security hardening best practices
@@ -462,6 +465,62 @@ Best practice is to centralize app approval through the **SharePoint tenant app 
 
 #### How to Enable
 Via Baseline Security Mode or via SharePoint Admin Center → Settings → Store settings.
+
+---
+
+### 1.13 Require MFA for Intune Administrators
+
+**Service:** Intune | **Status:** Not assessed
+
+Require MFA for administrators accessing the Intune admin center. Review existing Conditional Access and Microsoft-enforced MFA requirements, test emergency access, and confirm administrators can complete MFA before making changes. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/always-require-mfa-admins-signin-intune)
+
+### 1.14 Require a Second Administrator to Approve Sensitive Intune Actions
+
+**Service:** Intune | **Status:** Not assessed
+
+Use multi-admin approval to add review before supported high-impact actions. Identify the operations covered by your approval policies, designate available approvers, and test the workflow before depending on it for urgent changes. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/require-second-admin-approve-sensitive-actions)
+
+### 1.15 Require Device Compliance for Intune Portal Access
+
+**Service:** Intune | **Status:** Not assessed
+
+Require administrators to use compliant devices for the Intune admin portal. Check the impact report and compliance policy assignments first, and test a protected recovery path to avoid locking out the administrators who manage device compliance. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/enforce-device-compliance-intune-portal-access)
+
+### 1.16 Require MFA for Device Enrollment
+
+**Service:** Intune | **Status:** Not assessed
+
+Require MFA for supported user-driven Intune enrollment. Review existing enrollment and Conditional Access policies, enrollment methods, and device ownership scenarios before rollout. Microsoft also lists this same setting under Room devices; it is not counted twice here. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/require-mfa-device-enrollment)
+
+### 1.17 Require MFA for Power Platform Administrators
+
+**Service:** Power Platform and Dynamics 365 | **Status:** Not assessed
+
+Require MFA for administrators accessing Power Platform and Dynamics 365 administration and maker portals. Review existing policies and administrator enrollment before enforcement. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/require-mfa-admins-signing-into-power-platforms)
+
+### 1.18 Disable Client-Facing Preauthenticated URLs for Third-Party Apps
+
+**Service:** SharePoint and OneDrive | **Status:** Not assessed
+
+Restrict third-party applications from using preauthenticated TempAuth URLs to access files. Review the affected-app report and test downloads and previews; Microsoft describes administrator-managed exceptions for dependencies that cannot yet migrate. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/disable-client-facing-preauth-3p)
+
+### 1.19 Block Chats Initiated by Teams Free Accounts
+
+**Service:** Teams | **Status:** Not assessed
+
+Block inbound chats initiated by Teams consumer accounts. Review external collaboration needs and existing Teams external access policies before changing the setting; this does not address every form of external communication. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-chats-initiated-by-teams-free-accounts)
+
+### 1.20 Block Federation with Microsoft 365 Trial Tenants
+
+**Service:** Teams | **Status:** Not assessed
+
+Restrict Teams federation with trial-only tenants. Microsoft notes that trial-tenant users can be removed from existing chats, so review the impact report and legitimate partner dependencies before enforcement. Check the current trial-domain exception configuration as well. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-microsoft365-trial-tenants-federate-with-your-organization)
+
+### 1.21 Require External Users to Wait in the Teams Lobby
+
+**Service:** Teams | **Status:** Not assessed
+
+Require external participants to wait for admission under the applicable meeting policy. Review organizer and user-level policy assignments, trusted participant behavior, and meeting workflows; a lobby is an admission control, not proof of a participant's identity. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/require-external-users-wait-lobby-before-meetings)
 
 ---
 
@@ -539,7 +598,7 @@ Opening in Protected View allows users to review the content while preventing co
 | **Service** | Microsoft 365 Apps |
 
 #### What It Does
-Enforces the **blocking of ActiveX controls** in Microsoft 365 documents and applications, preventing users from overriding the default blocked state that Microsoft introduced in 2022.
+Enforces the **blocking of ActiveX controls** in supported Microsoft 365 apps, preventing users from overriding the default blocked state in Trust Center.
 
 #### Why It Matters
 ActiveX controls are COM-based components that can execute arbitrary native code with user-level privileges. They represent one of the most historically abused attack surfaces in Microsoft Office:
@@ -549,7 +608,7 @@ ActiveX controls are COM-based components that can execute arbitrary native code
 - **No sandboxing:** Unlike browser-based technologies, ActiveX runs outside any sandbox with direct OS access
 - **User override risk:** Without this setting, users can click "Enable Content" on ActiveX prompts, triggering malicious payloads
 
-Microsoft disabled ActiveX by default in 2022 (Monthly Channel). This setting ensures that enterprise users cannot re-enable it, closing a significant gap where users might enable content without understanding the risk.
+Microsoft 365 apps block ActiveX by default. This setting locks that configuration so users cannot override it in Trust Center. Review the [setting-specific guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-active-x-controls) for scope and exclusions.
 
 #### Considerations
 - Legacy forms or custom solutions using ActiveX will break. Audit usage before enabling.
@@ -630,7 +689,7 @@ Excel Options → Trust Center → External Content → Disable "Enable Dynamic 
 Prevents **Microsoft Publisher from launching**. When this setting is enabled, Publisher cannot be opened by users.
 
 #### Why It Matters
-Microsoft has announced that Publisher will be **removed from Microsoft 365 in October 2026**. In the meantime:
+Microsoft's BSM guidance says Publisher would no longer be included in Microsoft 365 starting in **October 2026**. Review the installed versions and supported lifecycle in your environment:
 
 - Publisher has a **large attack surface** with legacy code that is not receiving significant security investment
 - It supports embedded OLE objects, Word documents (with DDE), and other active content types that can be weaponized
@@ -642,17 +701,17 @@ Microsoft has announced that Publisher will be **removed from Microsoft 365 in O
 #### Considerations
 - Identify any users or departments actively using Publisher before enabling (check Microsoft 365 App telemetry)
 - Plan migration to alternative tools (Word for newsletters, Canva, Adobe, or Designer for marketing materials)
-- This aligns with Microsoft's own deprecation timeline
+- This aligns with Microsoft's Publisher retirement plan
 
 ---
 
-## Section 3: Room Devices and Endpoints (2 Settings)
+## Section 3: Room Devices and Endpoints
 
 These settings address security risks specific to **Microsoft Teams Rooms (MTR)** devices and the resource accounts they use. Teams Rooms devices present a unique security challenge: they use shared resource accounts that, if misused, could provide access to M365 data from unmanaged, potentially compromised endpoints.
 
 ---
 
-### 3.1 Block Unmanaged Devices and Resource Account Sign-Ins to Microsoft 365 Apps
+### 3.1 Block Resource Account Sign-Ins to Microsoft 365 Apps
 
 | Attribute | Detail |
 |-----------|--------|
@@ -661,7 +720,7 @@ These settings address security risks specific to **Microsoft Teams Rooms (MTR)*
 | **Required Role** | Teams Administrator |
 
 #### What It Does
-Blocks **Teams resource accounts** (the service accounts used by Teams Rooms devices) from being used to sign in to Microsoft 365 applications from devices that are **not compliant, organization-managed endpoints**.
+Blocks Teams device resource accounts from being used to sign in to Microsoft 365 clients. Microsoft separately lists an endpoint-managed, compliant-device setting in Section 3.3; review the applicable device guidance before changing either control.
 
 #### Why It Matters
 Teams Rooms resource accounts are service accounts with access to calendars, Exchange, and sometimes SharePoint. They are often configured with broad permissions to enable meeting room functionality. Without this control:
@@ -670,14 +729,10 @@ Teams Rooms resource accounts are service accounts with access to calendars, Exc
 - An attacker with access to a resource account could read organizational meeting data, access shared calendars, and potentially pivot to other resources
 - Physical compromise of a Teams Rooms device (theft, tampering) could expose the resource account credentials stored on it
 
-This setting ensures resource accounts can **only be used on compliant, enrolled MTR devices** — not on personal devices, attacker-controlled machines, or unmanaged endpoints.
+Restricting resource account sign-ins reduces misuse of room identities. Validate Teams Rooms functionality and device support before rollout.
 
 #### Status Note
-This setting shows **Not Applicable** in your tenant. This typically indicates either:
-1. Your organization does not have Teams Rooms devices deployed, **or**
-2. The prerequisite configuration (device compliance policies for MTR devices) has not been established
-
-If Teams Rooms devices are deployed or planned, this setting should be evaluated and enabled.
+The April 2026 snapshot showed **Not Applicable**. Check current BSM applicability and Teams Rooms inventory rather than inferring the cause from that label.
 
 ---
 
@@ -702,11 +757,62 @@ Teams Rooms devices displaying shared content or accessing files in meetings use
 Restricting this access follows the **principle of least privilege** — resource accounts should have the minimum permissions needed to function (calendar access, meeting join) without broader file system access.
 
 #### Status Note
-As with Setting 3.1, this shows **Not Applicable** in your current tenant state. Evaluate when Teams Rooms devices are in scope.
+The April 2026 snapshot showed **Not Applicable**. Recheck if Teams Rooms devices are deployed or planned.
 
 ---
 
-## Summary: At-Risk Settings Prioritized by Impact
+### 3.3 Allow Only Endpoint-Managed, Compliant Teams Devices to Sign In
+
+**Service:** Teams Rooms and Intune | **Status:** Not assessed
+
+Microsoft lists a separate setting to allow only organization-managed, compliant Teams Rooms devices to sign in. Inventory supported device platforms and assigned compliance policies, then test room sign-ins and recovery before enforcement. [Microsoft guidance](https://learn.microsoft.com/MicrosoftTeams/rooms/block-non-compliant-teams-rooms-devices)
+
+### 3.4 Require a Device Compliance Policy
+
+**Service:** Intune | **Status:** Not assessed
+
+Mark enrolled devices without an assigned compliance policy as noncompliant. Access is affected where a policy, such as Conditional Access, requires compliance; the compliance status alone is not a universal access block. Review devices without assignments and stage policy coverage before changing the default. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/require-device-compliance-policy)
+
+### 3.5 Restrict the Number of Devices a User Can Enroll
+
+**Service:** Intune | **Status:** Not assessed
+
+Set an enrollment limit to reduce mass enrollment using a compromised account. Choose a limit that accommodates legitimate workstations, phones, replacements, and shared-device workflows; remove stale enrollments where appropriate. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/restrict-total-devices-enrolled-intune)
+
+### 3.6 Alert Users When a New Device Is Enrolled
+
+**Service:** Intune | **Status:** Not assessed
+
+Notify users when a device enrolls with their account so unexpected activity can be reported. Validate delivery channels and give users a clear reporting path. [Microsoft guidance](https://learn.microsoft.com/microsoft-365/baseline-security-mode/alert-users-new-device-enrolled)
+
+Microsoft also lists **Require multifactor authentication for device enrollment** under Room devices. See [Section 1.16](#116-require-mfa-for-device-enrollment).
+
+---
+
+## Section 4: Applications (12 Settings)
+
+Microsoft added an Applications section to its current catalogue. All entries below are **not assessed** for this tenant. Use BSM impact reports where available and check each setting's workload-specific role, policy scope, licensing, and rollout behavior before enabling it.
+
+| Setting | What to review before enforcement |
+|---------|-----------------------------------|
+| [Block apps and flows from connecting to external tenants](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-apps-flows-from-connecting-external-tenants) | Power Platform tenant isolation affects supported Entra-based inbound and outbound connectors. Inventory cross-tenant flows and configure justified tenant exceptions before existing integrations fail. |
+| [Block applications without Exchange RBAC permissions](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-apps-without-exchange-rbac) | Use the report to identify apps relying on unscoped Entra permissions, then plan scoped Exchange application RBAC and removal of redundant broad grants. Microsoft's detail page emphasizes reporting; verify enforcement behavior in your tenant before assuming a toggle automatically removes permissions. |
+| [Block COM add-ins not on the admin allow list](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-com-addins-not-on-admin-allow-list) | Inventory Windows COM add-ins and build an allow list for approved business tools. Microsoft says this setting is not currently available in government clouds. |
+| [Harden macro security in Office](https://learn.microsoft.com/microsoft-365/baseline-security-mode/harden-macro-security-microsoft-365-apps) | Review VBA use, signing, publisher trust, and internet-origin files before tightening policy. Microsoft says this setting is not currently available in government clouds. |
+| [Block Excel worksheet functions from accessing the web using insecure protocols](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-worksheet-functions-excel) | Find worksheet functions that retrieve external content over insecure protocols and move supported sources to HTTPS before blocking them. |
+| [Block DDE server lookups in Excel](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-dde-server-lookups-excel) | Inventory workbooks that query running DDE servers. This is separate from the DDE **server launch** control in Section 2.5. |
+| [Disable Excel 4.0 macros](https://learn.microsoft.com/microsoft-365/baseline-security-mode/disable-xl4-xlm-macros) | Test workbooks that use XLM/XL4 macros and migrate needed automation. This is separate from VBA macro hardening. |
+| [Block untrusted Microsoft Query files from connecting](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-connection-untrusted-microsoft-query-files) | Applies to `.iqy`, `.oqy`, `.dqy`, and `.rqy` files with Mark of the Web, not every Excel data connection. Test legitimate downloaded query files. |
+| [Don't allow meeting participants to change their display names](https://learn.microsoft.com/microsoft-365/baseline-security-mode/dont-allow-meeting-participants-to-change-names) | Review Teams meeting policies and the effect on guest and anonymous participant identification. |
+| [Block creation and editing of classic SharePoint pages](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-creation-editing-classic-pages-sharepoint) | Inventory classic publishing, wiki, and web part pages and plan migration and owner communication. |
+| [Block third-party apps with unscoped high-privileged access to files and sites](https://learn.microsoft.com/microsoft-365/baseline-security-mode/require-scoped-access-to-files-and-sites-for-hpa-applications) | Review affected SharePoint and OneDrive integrations; replace broad permissions with scoped access or review documented exceptions before enforcement. |
+| [Block new guests from being assigned eDiscovery roles](https://learn.microsoft.com/microsoft-365/baseline-security-mode/block-new-guest-users-assigned-ediscovery-roles) | Review external legal and investigation workflows. Microsoft says existing guest role assignments remain; audit them separately. |
+
+---
+
+## April 2026 Snapshot: At-Risk Settings Prioritized by Impact
+
+This table preserves the original assessment, not the current tenant status or a complete list of newer recommendations. Re-run the reports before using it as a work queue.
 
 | Priority | Setting | Service | Action Required |
 |----------|---------|---------|----------------|
@@ -714,15 +820,15 @@ As with Setting 3.1, this shows **Not Applicable** in your current tenant state.
 | 🔴 Critical | Require Phishing-Resistant MFA for Admins | Entra ID | Register phishing-resistant methods, then deploy CA policy |
 | 🔴 High | Block New Password Credentials in Apps | Entra ID | Audit app registrations, then enable |
 | 🔴 High | Turn On Restricted User Consent | Entra ID | Enable + configure admin consent workflow |
-| 🔴 High | Block Access to EWS | Exchange | Run impact report first — check build requirements |
+| 🔴 High | Block Access to EWS | Exchange | Review the current retirement timeline, impact report, and build requirements |
 | 🔴 High | Block ActiveX Controls | M365 Apps | Audit legacy ActiveX dependencies |
-| 🔴 High | Block DDE Server Launch in Excel | M365 Apps | Low compatibility risk — enable promptly |
-| 🔴 High | Block Microsoft Publisher | M365 Apps | Check usage telemetry, then enable |
+| 🔴 High | Block DDE Server Launch in Excel | M365 Apps | Check workbooks and dependent external applications |
+| 🔴 High | Block Microsoft Publisher | M365 Apps | Check installed versions and remaining dependencies |
 | 🔴 Medium | Don't Allow Custom Scripts in SharePoint | SharePoint | Audit custom script usage, migrate to SPFx |
 | 🔴 Medium | Remove Microsoft Store for SharePoint | SharePoint | Low risk to enable — governance improvement |
 | 🔴 Medium | Open Ancient Legacy Formats in Protected View | M365 Apps | Run impact report — likely low business impact |
 | 🔴 Medium | Open Old Legacy Formats in Protected View | M365 Apps | Communication plan needed for users |
-| 🔴 Medium | Block OLE Graph and OrgChart Objects | M365 Apps | Low compatibility risk — enable promptly |
+| 🔴 Medium | Block OLE Graph and OrgChart Objects | M365 Apps | Check affected documents before enforcement |
 
 ---
 
@@ -731,12 +837,14 @@ As with Setting 3.1, this shows **Not Applicable** in your current tenant state.
 Baseline Security Mode provides built-in **impact reporting** for each setting. Microsoft's recommended approach:
 
 1. **Run impact reports** for each At Risk setting before enabling
-2. If an impact report shows **zero affected users**, enable the setting immediately
+2. If an impact report shows **zero affected users**, validate the report's coverage and known dependencies before enabling
 3. If critical dependencies exist, document them and plan remediation before enabling
-4. Use a **phased rollout** by targeting pilot groups using the Conditional Access or policy scoping mechanisms before tenant-wide deployment
+4. Pilot with scoped Conditional Access or workload policies where supported; some BSM controls are tenant-wide and may require a different testing or exception plan
 5. **Communicate changes** to end users affected by settings that change their experience (file format handling, authentication prompts)
 
 This phased approach ensures a smooth transition to secure-by-default configurations without business disruption.
+
+Prioritize the new controls with the largest potential blast radius: Intune admin access and device compliance, third-party file access, Exchange app permissions, and Power Platform cross-tenant connections. Review Teams external-access changes and Office compatibility with the workload owners before enforcement.
 
 ---
 
@@ -752,4 +860,4 @@ Inforcer specializes in M365 security configuration management across the full s
 
 ---
 
-*Document generated by Jon Hope | Based on Microsoft Learn documentation as of April 2026 | For the latest information, see [learn.microsoft.com/microsoft-365/baseline-security-mode](https://learn.microsoft.com/microsoft-365/baseline-security-mode/baseline-security-mode-settings)*
+*Document prepared by Jon Hope | Microsoft documentation reviewed December 1, 2026 | The tenant status labels reflect the April 2026 snapshot. See the [current BSM settings catalogue](https://learn.microsoft.com/microsoft-365/baseline-security-mode/baseline-security-mode-settings).*
