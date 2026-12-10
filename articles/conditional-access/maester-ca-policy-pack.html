@@ -368,7 +368,7 @@ Invoke-Maester -Pack CA.Inv -SkipBuiltIn</code></pre>
       <p class="prose">Then I asked it to assign me as the owner. The add call succeeded with a 204. A read straight afterwards still showed no owners, and a second read returned an owner count of 1 with me as the only owner.</p>
 
       <figure class="screenshot-block medium">
-        <img width="879" height="399" decoding="async" src="images/maester-ca-policy-pack/mcp-owner-added.png" alt="Chat confirming Jon Hope is now the owner of the exclusion group after a successful add" loading="lazy">
+        <img width="879" height="399" decoding="async" src="images/maester-ca-policy-pack/mcp-owner-added.png?v=20261210" alt="Chat confirming Jon Hope is now the owner of the exclusion group after a successful add" loading="lazy">
         <figcaption>The owner added. If you check straight after a change like this, a second read is worth doing.</figcaption>
       </figure>
 
@@ -379,7 +379,7 @@ Invoke-Maester -Pack CA.Inv -SkipBuiltIn</code></pre>
       <p class="prose">Others were genuinely valuable and needed to be added:</p>
       <p class="prose">The first-run list opened with the PIM activation policy. Microsoft Entra role settings in PIM let you require multifactor authentication and a business justification when someone activates an eligible role.</p>
       <p class="prose">Access reviews for admin roles were another gap. PIM can run recurring access reviews of Microsoft Entra roles, so stale role assignments get looked at on a schedule.</p>
-      <p class="prose">I had protected actions for deleting Conditional Access policies and creating new ones, but not for changing existing ones. Microsoft lists create, update and delete of Conditional Access policies as separate permissions, so I had covered two of the three. Why not cover the third? I want anyone changing those policies to meet the extra authentication requirements.</p>
+      <p class="prose">I had protected actions for deleting Conditional Access policies and creating new ones, but not for changing existing ones. Microsoft lists create, update and delete of Conditional Access policies as separate permissions, so I had covered two of the three. Why not cover the third? I don't want anyone changing those policies without meeting the extra authentication requirements.</p>
       <p class="prose">PIM and access reviews need the appropriate Entra licenses. Protected actions add a Conditional Access requirement to an existing permission; they don't change who has that permission. Keep an emergency-access route and test changes before relying on them.</p>
 
       <figure class="screenshot-block">
