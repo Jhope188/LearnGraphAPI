@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CA Policy Analyzer: A New Look for 2027 — conditionalaccess.tech</title>
+<meta name="description" content="A visual walkthrough of the redesigned CA Policy Analyzer, with sign-in log impact, missing service principals, and Policy Plans migration guidance.">
+<link rel="canonical" href="https://conditionalaccess.tech/articles/conditional-access/ca-policy-analyzer-2027.html">
+<link rel="alternate" type="application/rss+xml" title="conditionalaccess.tech" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CA Policy Analyzer: A New Look for 2027">
+<meta property="og:description" content="A visual walkthrough of the redesigned CA Policy Analyzer, with sign-in log impact, missing service principals, and Policy Plans migration guidance.">
+<meta property="og:url" content="https://conditionalaccess.tech/articles/conditional-access/ca-policy-analyzer-2027.html">
+<meta property="og:image" content="https://conditionalaccess.tech/assets/og/ca-policy-analyzer-2027.png">
+<meta property="og:site_name" content="conditionalaccess.tech">
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:author" content="Jon Hope">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CA Policy Analyzer: A New Look for 2027">
+<meta name="twitter:description" content="A visual walkthrough of the redesigned CA Policy Analyzer, with sign-in log impact, missing service principals, and Policy Plans migration guidance.">
+<meta name="twitter:image" content="https://conditionalaccess.tech/assets/og/ca-policy-analyzer-2027.png">
+<style>
+:root {
+  --color-base: #0a1628;
+  --color-surface: #0d2137;
+  --color-surface-alt: #112840;
+  --color-border: rgba(0,184,176,0.12);
+  --color-teal: #00b8b0;
+  --color-teal-glow: rgba(26,127,122,0.20);
+  --color-text-primary: #e8f0f8;
+  --color-text-secondary: #7a9bb5;
+  --color-text-dim: #4a6a80;
+  --sidebar-w: 240px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--color-base); color: var(--color-text-primary); font-size: 1rem; line-height: 1.75; }
+a { color: var(--color-teal); }
+a:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 3px; }
+code { font-family: 'Cascadia Code', 'Cascadia Mono', 'Consolas', monospace; font-size: 0.85em; overflow-wrap: anywhere; }
+.topbar { position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 1rem; background: var(--color-base); border-bottom: 1px solid var(--color-border); }
+.topbar-left { display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0; color: var(--color-text-primary); text-decoration: none; }
+.topbar-left img { width: 32px; height: 32px; flex-shrink: 0; object-fit: contain; }
+.topbar-site { flex-shrink: 0; white-space: nowrap; font-size: 0.85rem; font-weight: 600; }
+.topbar-divider { width: 1px; height: 18px; flex-shrink: 0; background: var(--color-border); }
+.topbar-article { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: var(--color-text-secondary); }
+.topbar-right { flex-shrink: 0; white-space: nowrap; color: var(--color-teal); font-size: 0.8rem; text-decoration: none; }
+.hero { padding: calc(52px + 72px) 24px 60px; text-align: center; background: radial-gradient(ellipse 55% 55% at 65% 20%, var(--color-teal-glow) 0%, transparent 65%), var(--color-base); }
+.eyebrow { display: block; margin-bottom: 12px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-teal); }
+.hero h1 { max-width: 820px; margin: 0 auto 18px; font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.subtitle { max-width: 620px; margin: 0 auto 24px; color: var(--color-text-secondary); line-height: 1.65; }
+.hero-meta { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.75rem; color: var(--color-text-dim); }
+.tag { padding: 2px 8px; border: 1px solid var(--color-border); border-radius: 3px; background: var(--color-surface); color: var(--color-teal); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.layout { display: flex; max-width: 1100px; margin: 0 auto; }
+.sidebar { width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: 2rem; height: calc(100vh - 2rem); overflow-y: auto; padding: 28px 0 40px; background: var(--color-surface); border-right: 1px solid var(--color-border); }
+.sidebar-label { display: block; padding: 0 20px; margin-bottom: 10px; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-teal); }
+.sidebar-item { display: block; padding: 8px 20px 8px 18px; border-left: 2px solid transparent; font-size: 0.8rem; line-height: 1.4; text-decoration: none; color: var(--color-text-dim); transition: color 0.15s, border-color 0.15s; }
+.sidebar-item:hover { color: var(--color-text-secondary); }
+.sidebar-item.active { color: var(--color-teal); border-left-color: var(--color-teal); font-weight: 600; }
+.sidebar-num { margin-right: 6px; font-family: 'Cascadia Code', monospace; font-size: 0.62rem; color: var(--color-teal); }
+.content { flex: 1; min-width: 0; padding: 48px 48px 80px; }
+article { min-width: 0; max-width: 760px; }
+section { margin-bottom: 56px; }
+section[id] { scroll-margin-top: 5rem; }
+h2 { margin-bottom: 16px; font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
+h3 { margin: 32px 0 12px; font-size: 1rem; font-weight: 600; }
+p { margin-bottom: 18px; color: var(--color-text-secondary); }
+.callout { margin: 24px 0; padding: 16px 20px; background: var(--color-surface); border: 1px solid var(--color-border); border-left: 3px solid var(--color-teal); border-radius: 0 6px 6px 0; font-size: 0.9rem; }
+.callout p:last-child { margin-bottom: 0; }
+.callout-label { display: block; margin-bottom: 8px; color: var(--color-teal); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.app-url { overflow-wrap: anywhere; }
+.screenshot-block { max-width: 100%; margin: 24px 0 32px; }
+.screenshot-block.emblem { max-width: 520px; margin-left: auto; margin-right: auto; }
+.screenshot-block a { display: block; cursor: zoom-in; }
+.screenshot-block img { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--color-border); border-radius: 6px; }
+.screenshot-block figcaption { margin-top: 10px; color: var(--color-text-secondary); font-size: 0.8rem; line-height: 1.55; }
+.related { display: flex; flex-wrap: wrap; gap: 16px; margin: 24px 0; font-size: 0.85rem; }
+.cta { padding: 24px 28px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; }
+.cta h2 { font-size: 1.05rem; }
+.cta .btn { display: inline-block; margin: 0 16px 12px 0; padding: 10px 16px; background: var(--color-teal); color: var(--color-base); border-radius: 4px; font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+.cta p:last-child { margin-bottom: 0; font-size: 0.85rem; }
+footer { max-width: 1100px; margin: 0 auto; padding: 28px 48px 28px calc(var(--sidebar-w) + 48px); border-top: 1px solid var(--color-border); font-size: 0.78rem; color: var(--color-text-dim); }
+footer p { color: var(--color-text-dim); margin-bottom: 10px; }
+.mobile-toc { display: none; }
+@media (max-width: 900px), (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  .sidebar { display: none; }
+  .hero { padding: calc(52px + 40px) 16px 36px; }
+  .content { padding: 28px 16px 48px; }
+  footer { padding: 24px 16px; }
+  .mobile-toc { display: flex; position: sticky; top: 52px; z-index: 90; width: 100vw; margin-left: calc(-50vw + 50%); margin-right: calc(-50vw + 50%); gap: 0.5rem; padding: 0.65rem 1rem; overflow-x: auto; background: var(--color-base); border-bottom: 1px solid var(--color-border); }
+  .mobile-toc a { flex-shrink: 0; padding: 0.35rem 0.75rem; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text-secondary); font-size: 0.8rem; white-space: nowrap; text-decoration: none; }
+  .mobile-toc a.active { background: var(--color-teal); color: var(--color-base); }
+  section[id] { scroll-margin-top: 128px; }
+}
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape), (max-width: 900px) and (orientation: landscape) {
+  .screenshot-block img { max-width: 100%; width: auto; height: auto; max-height: calc(100vh - 52px - 56px); object-fit: contain; margin-left: auto; margin-right: auto; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="https://conditionalaccess.tech" class="topbar-left">
+    <img src="https://conditionalaccess.tech/assets/NewConditionalaccess.tech.png" alt="" />
+    <span class="topbar-site">conditionalaccess.tech</span>
+    <span class="topbar-divider"></span>
+    <span class="topbar-article">CA Policy Analyzer: A New Look for 2027</span>
+  </a>
+  <a href="https://conditionalaccess.tech/articles.html" class="topbar-right">← All Articles</a>
+</header>
+
+<div class="hero">
+  <span class="eyebrow">Conditional Access Series</span>
+  <h1>CA Policy Analyzer:<br>A New Look for 2027</h1>
+  <p class="subtitle">A visual walkthrough of the redesigned CA Policy Analyzer, with sign-in log impact, missing service principals, and Policy Plans migration guidance.</p>
+  <div class="hero-meta"><span class="tag">Conditional Access</span><span class="tag">Policy Analyzer</span><span>December 10, 2026</span><span>Jon Hope</span></div>
+</div>
+
+<nav class="mobile-toc" aria-label="Article sections">
+  <a href="#intro">01 New look</a>
+  <a href="#start">02 Getting started</a>
+  <a href="#logs">03 Sign-in logs</a>
+  <a href="#walkthrough">04 Interface tour</a>
+  <a href="#plans">05 Policy Plans</a>
+  <a href="#closing">06 Into 2027</a>
+</nav>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Article sections">
+    <span class="sidebar-label">In this article</span>
+    <a class="sidebar-item" href="#intro"><span class="sidebar-num">01</span>A new look for 2027</a>
+    <a class="sidebar-item" href="#start"><span class="sidebar-num">02</span>Getting started</a>
+    <a class="sidebar-item" href="#logs"><span class="sidebar-num">03</span>Sign-in logs and missing apps</a>
+    <a class="sidebar-item" href="#walkthrough"><span class="sidebar-num">04</span>The interface tour</a>
+    <a class="sidebar-item" href="#plans"><span class="sidebar-num">05</span>Policy Plans</a>
+    <a class="sidebar-item" href="#closing"><span class="sidebar-num">06</span>Onward to 2027</a>
+  </nav>
+  <main class="content">
+    <article>
+      <section id="intro">
+        <h2>A new look for 2027</h2>
+        <p>Guys! CA Policy Analyzer has just gotten a new look for 2027! It's been such a fun side project and passion of mine, trying to help MSPs and Entra admins better their security posture through Conditional Access.</p>
+        <p>I've probably talked to a couple hundred people over the year who have contributed, tested or provided feedback on the tool. I've taken that feedback and continued to do what I set out to do: help maintain best practices around Conditional Access and show the gaps that inevitably occur.</p>
+        <figure class="screenshot-block emblem">
+          <a href="images/ca-policy-analyzer-2027/01-policy-analyzer-zero-trust-emblem.png" target="_blank" rel="noopener" aria-label="Open the Policy Analyzer artwork at full size"><img src="images/ca-policy-analyzer-2027/01-policy-analyzer-zero-trust-emblem.png" alt="Policy Analyzer artwork with a Conditional Access checklist and conditionalaccess.tech branding" width="1152" height="768"></a>
+        </figure>
+      </section>
+
+      <section id="start">
+        <h2>Getting started</h2>
+        <div class="callout">
+          <span class="callout-label">Launch the Analyzer</span>
+          <p><a class="app-url" href="https://policyanalyzer.conditionalaccess.tech/" target="_blank" rel="noopener">policyanalyzer.conditionalaccess.tech</a></p>
+        </div>
+        <p>A couple of items worth mentioning along with the UI revamp. You'll notice a brand new vanity domain, as this has moved to policyanalyzer.conditionalaccess.tech. You can still reach it from the link on conditionalaccess.tech.</p>
+        <p>The start screen gives you an offline export import or a direct tenant connection. Import lets you analyze an exported JSON snapshot without connecting the Analyzer to your tenant. Use the app's Offline Export Instructions for the supported export format; a snapshot only contains what you collected at export time.</p>
+        <p>The live connection uses delegated, read-only Microsoft Graph permissions. Review the consent prompt for the current scopes. Optional sign-in scanning requires <code>AuditLog.Read.All</code>, admin consent and Microsoft Entra ID P1 or P2. Turning that scan off avoids the additional log-reading permission. Treat tenant exports and analysis reports as confidential.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/02-getting-started.png" target="_blank" rel="noopener" aria-label="Open the start screen at full size"><img src="images/ca-policy-analyzer-2027/02-getting-started.png" alt="Analyzer start screen offering offline export import, direct tenant connection and an optional sign-in log scan" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>The start screen, with both import and live connection options. Check the current consent prompt rather than relying on an older screenshot's permission count.</figcaption>
+        </figure>
+      </section>
+
+      <section id="logs">
+        <h2>Sign-in logs and missing apps</h2>
+        <p>You'll notice the UI changes first, followed by the sign-in log work that <a href="https://rksolutions.nl/" target="_blank" rel="noopener">Roy Klooster</a> contributed. This fills two purposes.</p>
+        <p>The missing service principal feature was inspired by <a href="https://blog.sonnes.cloud/missing-service-principals-in-entra-id-why-conditional-access-app-protection-and-global-secure-access-will-fail-more-fun/" target="_blank" rel="noopener">this article on Sonnes.cloud</a> about the impact of missing service principals on Conditional Access, App Protection and Global Secure Access.</p>
+        <p>First, it spots applications in sign-in logs that don't have a service principal in the tenant. Think GSA-related services or Microsoft first-party applications you weren't aware were being used. These need investigation before you decide what to create or exclude.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/17-missing-service-principals.png" target="_blank" rel="noopener" aria-label="Open the missing service principals finding at full size"><img src="images/ca-policy-analyzer-2027/17-missing-service-principals.png" alt="Missing service principals finding showing seven apps observed over 30 days and a warning to review impact before creating them" width="1281" height="700" loading="lazy"></a>
+          <figcaption>Seven apps observed in this example, with an impact preview and a generated PowerShell script. The warning calls out apps that could be blocked after provisioning.</figcaption>
+        </figure>
+        <div class="callout">
+          <span class="callout-label">Missing does not mean unprotected</span>
+          <p>A missing service principal can keep an application out of the resource picker, preventing individual targeting or exclusion. An All resources policy can still cover resources that aren't individually selectable. Review the requested resource and existing coverage before changing anything.</p>
+          <p>Creating a service principal changes the tenant. Review the generated script, use its <code>-WhatIf</code> option first, and create in controlled waves. An impact preview is advisory, not a guarantee that every dependency or sign-in has been checked.</p>
+        </div>
+        <p>The second is the per-policy log scan. This is absolute value. We regularly put a policy into report-only to see its potential impact. Having the matching sign-ins next to the policy makes that review much easier.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/14-logs-and-policy-impact.png" target="_blank" rel="noopener" aria-label="Open the report-only policy impact example at full size"><img src="images/ca-policy-analyzer-2027/14-logs-and-policy-impact.png" alt="Expanded report-only compliant-device policy with findings and 25 matching sign-ins labelled would block" width="1294" height="895" loading="lazy"></a>
+          <figcaption>A report-only device policy with 25 retained matching sign-ins, showing the first 10. These are sign-in events, not a count of unique affected users.</figcaption>
+        </figure>
+        <p>Let's pull that front and center. I used this feature regularly, most recently in the <a href="maester-ca-policy-pack.html">Maester CA Policy Pack walkthrough</a>. I had to check multiple policies in report-only and needed to know whether the available logs showed potential impact over the last 14 days before turning them on.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/05-policy-sign-in-matches.png" target="_blank" rel="noopener" aria-label="Open the sample sign-in matches at full size"><img src="images/ca-policy-analyzer-2027/05-policy-sign-in-matches.png" alt="Synthetic report-only compliant-device policy with three example sign-ins that would be blocked" width="1270" height="690" loading="lazy"></a>
+          <figcaption>A synthetic example of the sign-in matches panel. Report-only results describe what the policy would have done for those recorded events.</figcaption>
+        </figure>
+        <p>The per-policy scan covers up to 14 days of available logs and retains up to 25 matches per policy. Retention, permissions and scan limits affect what you see. Check incomplete-scan warnings and the original Entra sign-in event. No matches does not prove that enabling a policy is safe.</p>
+        <p>Report-only policies don't enforce their grant or session controls, but compliant-device checks can still cause certificate-selection prompts on some platforms. Include representative devices and users in your validation before enforcement.</p>
+      </section>
+
+      <section id="walkthrough">
+        <h2>The interface tour</h2>
+        <h3>Dashboard and policies</h3>
+        <p>The dashboard puts the policy states and findings in one place. The Zero Trust scorecard and Security Posture Score measure different things. Use their breakdowns to decide where to investigate; neither is a Microsoft security score or a certification of your tenant.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/03-dashboard.png" target="_blank" rel="noopener" aria-label="Open the dashboard at full size"><img src="images/ca-policy-analyzer-2027/03-dashboard.png" alt="Synthetic tenant dashboard showing separate Zero Trust and security posture scores, policy states and findings" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>The synthetic demo dashboard. Separate scorecards, policy counts and severity totals give you starting points for review.</figcaption>
+        </figure>
+        <p>The Policies tab turns each policy into an expandable flow card. You can search and sort, then inspect the targeting and controls alongside its findings.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/04-policies.png" target="_blank" rel="noopener" aria-label="Open the policies list at full size"><img src="images/ca-policy-analyzer-2027/04-policies.png" alt="Policies list with expandable targeting and grant-control summaries, sorted by most findings" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>Policy flows keep the targeting and grant controls visible without opening every policy in Entra.</figcaption>
+        </figure>
+
+        <h3>Findings and template comparisons</h3>
+        <p>Findings groups the checks by category and severity. Expand a finding to see the affected policies and the recommendation. An automated finding still needs context, particularly where exclusions or emergency-access accounts are inferred from policy data.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/06-findings.png" target="_blank" rel="noopener" aria-label="Open the findings at full size"><img src="images/ca-policy-analyzer-2027/06-findings.png" alt="Findings grouped by category, including legacy authentication, break-glass exclusions and persona coverage" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>Category groups and severity filters help you work through related findings together.</figcaption>
+        </figure>
+        <p>Templates compares your configuration with the selected baseline. Present, partial and missing matches help you find differences. A partial match doesn't tell you whether the difference was intentional, and a suggested policy still needs review before deployment.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/07-templates.png" target="_blank" rel="noopener" aria-label="Open the template comparison at full size"><img src="images/ca-policy-analyzer-2027/07-templates.png" alt="Template comparison with present, partial and missing matches against a Conditional Access baseline" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>Template coverage against the selected baseline, with individual policy matches underneath.</figcaption>
+        </figure>
+        <p>Personas takes the same review into the users and workloads you're protecting. It checks the controls expected for each persona, aligned with <a href="https://github.com/microsoft/ConditionalAccessforZeroTrustResources" target="_blank" rel="noopener">Claus Jespersen's persona framework</a>.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/08-personas.png" target="_blank" rel="noopener" aria-label="Open the persona coverage at full size"><img src="images/ca-policy-analyzer-2027/08-personas.png" alt="Persona control coverage showing Global and Admins groups with present and missing controls" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>Persona coverage makes it easier to review the expected controls for a specific population.</figcaption>
+        </figure>
+        <p>Baseline Gap separates missing policies from configuration drift and tenant-only policies. That distinction matters. A tenant-only policy can be a deliberate business requirement rather than something you should remove.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/09-baseline-gap.png" target="_blank" rel="noopener" aria-label="Open the baseline gap analysis at full size"><img src="images/ca-policy-analyzer-2027/09-baseline-gap.png" alt="Baseline gap analysis separating missing, drift and tenant-only policies" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>Missing, drift and tenant-only results. Review the configuration differences before using a generated deployment bundle.</figcaption>
+        </figure>
+
+        <h3>Benchmark checks and documented exclusions</h3>
+        <p>The CIS tab checks the implemented Conditional Access controls from the CIS Microsoft 365 Foundations Benchmark v7.0.0, plus the idle-session control. It is alignment with that subset, not a full Microsoft 365 compliance assessment.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/10-cis.png" target="_blank" rel="noopener" aria-label="Open the CIS alignment checks at full size"><img src="images/ca-policy-analyzer-2027/10-cis.png" alt="CIS v7 alignment view with applicable controls, pass and fail results and benchmark references" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>CIS alignment for the controls the Analyzer checks, with matching policies and benchmark references.</figcaption>
+        </figure>
+        <p>MS Learn brings documented exclusion and compatibility checks together. These are useful prompts to inspect the affected policies and read the linked guidance. A finding is not an instruction to add a broad exclusion without checking your scenario.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/11-ms-learn.png" target="_blank" rel="noopener" aria-label="Open the Microsoft Learn checks at full size"><img src="images/ca-policy-analyzer-2027/11-ms-learn.png" alt="Microsoft Learn checks for emergency-access exclusions and device or client compatibility" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>Microsoft Learn checks with the affected policies, including emergency access and device-specific considerations.</figcaption>
+        </figure>
+        <p>Locations cross-references named locations with the policies using them. It helps show what is trusted, what is referenced, and where the location configuration needs attention.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/12-locations.png" target="_blank" rel="noopener" aria-label="Open the named locations view at full size"><img src="images/ca-policy-analyzer-2027/12-locations.png" alt="Named locations view with trust, location-type filters and policy references" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>Named locations and their policy references, with filters for trust and location type.</figcaption>
+        </figure>
+      </section>
+
+      <section id="plans">
+        <h2>CA Policy Plans</h2>
+        <p>The last thing is that CA Policy Plans has a new home inside the tool. For me, 2027 is all about making the most of Policy Plans. There are two things I want this tab to help with.</p>
+        <p>First, as you start moving to Policy Plans, understand what the built-in migration tool leaves behind. It maps each selected policy to a rule and creates the new rules Off. Your original policies remain in their previous state and continue to evaluate independently. Move the new rules to report-only and compare their results before enforcing them.</p>
+        <p>The Policy Plans tab shows the plan's shared conditions and rule logic, and flags possible overlaps with standalone policies. Matches can be based on a name or configuration. They're a reason to inspect both sides, not proof that the rule is a complete replacement.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/16-policy-plans-tenant.png" target="_blank" rel="noopener" aria-label="Open the existing Foundation plan at full size"><img src="images/ca-policy-analyzer-2027/16-policy-plans-tenant.png" alt="Existing Foundation plan with six report-only rules, shared exclusions and an overlap warning for an enabled standalone policy" width="1319" height="907" loading="lazy"></a>
+          <figcaption>The Foundation plan and its six report-only rules. The warning identifies a potentially overlapping standalone policy that is On.</figcaption>
+        </figure>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/15-plan-rule-overlap.png" target="_blank" rel="noopener" aria-label="Open the rule overlap examples at full size"><img src="images/ca-policy-analyzer-2027/15-plan-rule-overlap.png" alt="Demo plan showing five possible policy overlaps, with severity varying by rule and policy state" width="1328" height="820" loading="lazy"></a>
+          <figcaption>Possible overlaps in the Demo plan. The state of the rule and standalone policy affects the warning's severity.</figcaption>
+        </figure>
+        <div class="callout">
+          <span class="callout-label">Validate before decommissioning</span>
+          <p>Every applicable enabled policy and enabled plan rule must be satisfied. After you enable and validate the replacement rules, disable the original policies you're migrating. Delete them only after your validation period and change-management requirements allow it. Keep intentional, separate layers of protection in place.</p>
+        </div>
+        <p>The other aspect is guiding users on how to group existing policies into a plan, using their JSON configuration and persona mappings. I know this will need fine tuning as we go, but I wanted to get some logic out there to start guiding those decisions.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/13-policy-plans.png" target="_blank" rel="noopener" aria-label="Open the policy plan recommendations at full size"><img src="images/ca-policy-analyzer-2027/13-policy-plans.png" alt="Policy Plans preview with advisory migration groups, rollout suggestions and Copy Graph API JSON" width="1440" height="1100" loading="lazy"></a>
+          <figcaption>Advisory plan drafts, with grouping choices and suggested rollout steps. Copy Graph API JSON gives you a draft to review; it does not create a plan.</figcaption>
+        </figure>
+        <p>This is preview functionality. Existing plan rules don't yet feed the Findings, Templates, CIS or scoring logic, and existing plan data isn't carried in the offline export/import. The grouping recommendations are advisory. Review the shared conditions, each rule's targeting and exclusions, and the copied Graph beta draft against the originals before using it.</p>
+        <p>For the migration sequence, use <a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/how-to-migrate-conditional-access-policy-plan" target="_blank" rel="noopener">Microsoft's policy plan migration guide</a>. I've also written about <a href="catech-policy-plans-limits-and-naming.html">Policy Plans limits and naming</a> from my own testing.</p>
+      </section>
+
+      <section id="closing">
+        <h2>Onward to 2027! More CA and better visibility!</h2>
+        <p>2026 has been an amazing year! I hope everyone has an amazing holiday season, but more importantly I hope everyone moves to passkeys and makes Conditional Access a part of their 2027 security journey. Look forward to more controls and better visibility in the New Year.</p>
+        <nav class="related" aria-label="Related articles">
+          <a href="ca-policy-analyzer-july-2026.html">← Previous Analyzer update</a>
+          <a href="maester-ca-policy-pack.html">Testing the Maester CA Policy Pack →</a>
+        </nav>
+      </section>
+
+      <div class="cta">
+        <h2>Try the new Analyzer</h2>
+        <p>Start with an export or connect your tenant, then work through the findings that matter to your environment.</p>
+        <a class="btn" href="https://policyanalyzer.conditionalaccess.tech/" target="_blank" rel="noopener">Launch the Analyzer</a>
+        <p><a href="../../articles.html">Browse All Articles</a> · <a href="/feed.xml">RSS feed</a> · <a href="https://medium.com/@jhope188" target="_blank" rel="noopener">More on Medium</a></p>
+      </div>
+    </article>
+  </main>
+</div>
+
+<footer>
+  <p>Sources: <a href="https://github.com/Jhope188/ca-policy-analyzer" target="_blank" rel="noopener">Policy Analyzer documentation</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-cloud-apps" target="_blank" rel="noopener">Conditional Access resource targeting</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only" target="_blank" rel="noopener">Report-only policy evaluation</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/how-to-migrate-conditional-access-policy-plan" target="_blank" rel="noopener">Policy plan migration</a>.</p>
+  <p>conditionalaccess.tech · Microsoft MVP, Security: Identity &amp; Access · Reviewed December 2026</p>
+</footer>
+
+<script>
+(function(){
+  const links = [...document.querySelectorAll('.sidebar-item, .mobile-toc a')];
+  const targets = [...new Set(links.map(a => document.getElementById((a.getAttribute('href') || '').slice(1))).filter(Boolean))];
+  if (!targets.length) return;
+  let currentId = '';
+  function update(){
+    const y = window.scrollY + 132;
+    let current = targets[0];
+    targets.forEach(el => { if (el.offsetTop <= y) current = el; });
+    links.forEach(a => {
+      const on = a.getAttribute('href') === '#' + current.id;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+      if (on && current.id !== currentId && a.closest('.mobile-toc')) {
+        const bar = a.closest('.mobile-toc');
+        bar.scrollLeft = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2;
+      }
+    });
+    currentId = current.id;
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>
