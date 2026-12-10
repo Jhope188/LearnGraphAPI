@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Set up the Microsoft MCP Server for IT Admins — conditionalaccess.tech</title>
+<meta name="description" content="What the Microsoft MCP Server for IT Admins does, why its permission model matters, and how to connect Claude and other clients to your Entra tenant.">
+<link rel="canonical" href="https://conditionalaccess.tech/articles/entra/mcp-server-for-it-admins.html">
+<link rel="alternate" type="application/rss+xml" title="conditionalaccess.tech" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Set up the Microsoft MCP Server for IT Admins">
+<meta property="og:description" content="What the Microsoft MCP Server for IT Admins does, why its permission model matters, and how to connect Claude and other clients to your Entra tenant.">
+<meta property="og:url" content="https://conditionalaccess.tech/articles/entra/mcp-server-for-it-admins.html">
+<meta property="og:image" content="https://conditionalaccess.tech/assets/og/mcp-server-for-it-admins.png">
+<meta property="og:site_name" content="conditionalaccess.tech">
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:author" content="Jon Hope">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Set up the Microsoft MCP Server for IT Admins">
+<meta name="twitter:description" content="What the Microsoft MCP Server for IT Admins does, why its permission model matters, and how to connect Claude and other clients to your Entra tenant.">
+<meta name="twitter:image" content="https://conditionalaccess.tech/assets/og/mcp-server-for-it-admins.png">
+<style>
+:root {
+  --color-base: #0a1628;
+  --color-surface: #0d2137;
+  --color-surface-alt: #112840;
+  --color-border: rgba(0,184,176,0.12);
+  --color-teal: #00b8b0;
+  --color-teal-dim: #1a7f7a;
+  --color-teal-glow: rgba(26,127,122,0.20);
+  --color-ms-blue: #3a9bdc;
+  --color-text-primary: #e8f0f8;
+  --color-text-secondary: #7a9bb5;
+  --color-text-dim: #4a6a80;
+  --color-ok: #00b8b0;
+  --color-warn: #f5c842;
+  --color-danger: #e05533;
+  --sidebar-w: 260px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--color-base); color: var(--color-text-primary); font-size: 1rem; line-height: 1.75; }
+pre, code { font-family: 'Cascadia Code', 'Cascadia Mono', 'Consolas', monospace; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+
+/* topbar */
+.topbar { position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 1rem; background: var(--color-base); border-bottom: 1px solid var(--color-border); }
+.topbar-left { display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0; color: var(--color-text-primary); text-decoration: none; }
+.topbar-left img { width: 32px; height: 32px; flex-shrink: 0; object-fit: contain; }
+.topbar-site { flex-shrink: 0; white-space: nowrap; font-size: 0.85rem; font-weight: 600; }
+.topbar-divider { width: 1px; height: 18px; flex-shrink: 0; background: var(--color-border); }
+.topbar-article { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: var(--color-text-secondary); }
+.topbar-right { flex-shrink: 0; white-space: nowrap; color: var(--color-teal); font-size: 0.8rem; text-decoration: none; }
+
+/* hero */
+.hero { background: radial-gradient(ellipse 55% 55% at 65% 20%, var(--color-teal-glow) 0%, transparent 65%), var(--color-base); padding: calc(52px + 72px) 24px 60px; text-align: center; animation: fadeUp 0.55s ease forwards; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero h1 { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 600; line-height: 1.15; max-width: 820px; margin: 0 auto 18px; }
+.hero .subtitle { color: var(--color-text-secondary); max-width: 620px; margin: 0 auto 28px; line-height: 1.65; }
+.hero-meta { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.75rem; color: var(--color-text-dim); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 3px; background: rgba(0,184,176,0.08); border: 1px solid rgba(0,184,176,0.2); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em; color: var(--color-teal); text-transform: uppercase; }
+.eyebrow { display: block; margin-bottom: 8px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-teal); }
+.hero .eyebrow { margin-bottom: 14px; }
+
+/* layout */
+.layout { display: flex; max-width: 1100px; margin: 0 auto; }
+.sidebar { width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: 4rem; height: calc(100vh - 4rem); overflow-y: auto; padding: 28px 0 40px; background: var(--color-surface); border-right: 1px solid var(--color-border); scrollbar-width: thin; scrollbar-color: rgba(0,184,176,0.2) transparent; }
+.sidebar-label { display: block; padding: 0 20px; margin-bottom: 10px; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-teal); }
+.sidebar-nav { list-style: none; }
+.sidebar-item { display: block; padding: 7px 20px 7px 18px; border-left: 2px solid transparent; font-size: 0.8rem; line-height: 1.4; text-decoration: none; color: var(--color-text-dim); transition: color 0.15s, border-color 0.15s, background 0.15s; }
+.sidebar-item:hover { color: var(--color-text-secondary); background: rgba(0,184,176,0.04); }
+.sidebar-item.active { color: var(--color-teal); border-left-color: var(--color-teal); background: rgba(0,184,176,0.06); font-weight: 600; }
+.sidebar-num { margin-right: 6px; font-family: 'Cascadia Code', monospace; font-size: 0.62rem; color: var(--color-teal); opacity: 0.6; }
+.sidebar-sub { padding-left: 32px; font-size: 0.75rem; }
+.sidebar-divider { border: none; border-top: 1px solid var(--color-border); margin: 12px 20px; }
+.content { flex: 1; min-width: 0; padding: 48px 48px 80px; }
+article { min-width: 0; }
+.prose { max-width: 760px; }
+h2 { font-size: 1.3rem; font-weight: 600; line-height: 1.3; margin-bottom: 14px; color: var(--color-text-primary); }
+h3 { font-size: 1rem; font-weight: 600; margin: 30px 0 10px; color: var(--color-text-primary); }
+p { margin-bottom: 16px; color: var(--color-text-secondary); }
+section { margin-bottom: 60px; }
+section[id], h3[id] { scroll-margin-top: 5rem; }
+.mobile-toc { display: none; }
+
+/* source chip, mono, callouts, badges */
+.source-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 20px; padding: 5px 10px; border: 1px solid rgba(0,184,176,0.12); border-radius: 4px; background: rgba(0,184,176,0.05); font-size: 0.7rem; line-height: 1.7; color: var(--color-text-dim); }
+.source-chip span { color: var(--color-teal); font-weight: 600; }
+.source-chip a { color: var(--color-text-secondary); text-decoration: none; }
+.source-chip a:hover { color: var(--color-teal); text-decoration: underline; }
+.mono { padding: 2px 6px; border-radius: 3px; background: rgba(0,184,176,0.08); font-family: 'Cascadia Code', monospace; font-size: 0.76rem; color: var(--color-teal); word-break: break-word; }
+.callout { background: var(--color-surface); border: 1px solid rgba(0,184,176,0.15); border-left: 3px solid var(--color-teal); border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 20px 0; font-size: 0.9rem; }
+.callout.warn { border-left-color: var(--color-warn); }
+.callout.danger { border-left-color: var(--color-danger); }
+.callout p:last-child { margin-bottom: 0; }
+.callout-label { display: block; margin-bottom: 6px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-teal); }
+.callout.warn .callout-label { color: var(--color-warn); }
+.badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.badge-ok { background: rgba(0,184,176,0.12); color: var(--color-ok); }
+.badge-warn { background: rgba(245,200,66,0.10); color: var(--color-warn); }
+.badge-danger { background: rgba(224,85,51,0.12); color: var(--color-danger); }
+
+/* cards */
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; padding: 24px 28px; }
+.mini { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; padding: 14px 16px; min-width: 0; }
+.mini-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mini-name { font-size: 0.85rem; font-weight: 600; color: var(--color-text-primary); }
+.mini p { font-size: 0.8rem; line-height: 1.5; margin: 0; }
+.grid { display: grid; gap: 12px; margin: 16px 0 22px; }
+.grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.layer-num { display: block; margin-bottom: 4px; font-family: 'Cascadia Code', monospace; font-size: 0.62rem; letter-spacing: 0.1em; color: var(--color-teal); }
+
+/* pipeline (how a request runs) */
+.pipeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0 8px; counter-reset: p; }
+.pstep { position: relative; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; padding: 14px 16px 16px; min-width: 0; }
+.pstep:not(:nth-child(3n))::after { content: ''; position: absolute; top: 28px; right: -14px; width: 14px; height: 1px; background: var(--color-teal-dim); }
+.pstep:not(:nth-child(3n))::before { content: ''; position: absolute; top: 25px; right: -14px; border-left: 5px solid var(--color-teal-dim); border-top: 3px solid transparent; border-bottom: 3px solid transparent; }
+.pstep.server { background: var(--color-surface-alt); }
+.phead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.pnum { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0,184,176,0.12); font-size: 0.7rem; font-weight: 700; color: var(--color-teal); }
+.actor { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; border: 1px solid; white-space: nowrap; }
+.actor.llm { color: var(--color-teal); border-color: rgba(0,184,176,0.35); }
+.actor.srv { color: var(--color-text-primary); border-color: rgba(232,240,248,0.3); }
+.actor.graph { color: var(--color-ms-blue); border-color: rgba(58,155,220,0.4); }
+.plabel { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-text-primary); margin-bottom: 4px; }
+.pstep p { font-size: 0.78rem; line-height: 1.55; margin: 0; }
+.pipe-note { font-size: 0.78rem; color: var(--color-text-dim); }
+
+/* steps */
+.steps { margin: 18px 0 8px; }
+.step-block { display: flex; gap: 1rem; align-items: flex-start; min-width: 0; padding: 0 0 22px; position: relative; }
+.step-block:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 1px; background: var(--color-border); }
+.step-num { width: 27px; height: 27px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(0,184,176,0.12); border: 1px solid rgba(0,184,176,0.3); font-size: 0.72rem; font-weight: 700; color: var(--color-teal); }
+.step-content { flex: 1; min-width: 0; }
+.step-label { display: block; margin-top: 2px; margin-bottom: 4px; font-size: 0.95rem; font-weight: 600; color: var(--color-text-primary); }
+.step-content p { font-size: 0.9rem; margin-bottom: 10px; }
+.step-media { margin: 12px 0 4px; }
+.perm-list { margin: 10px 0 12px; display: grid; gap: 6px; }
+.perm { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: 0.82rem; }
+.perm .mono { flex-shrink: 0; }
+
+/* media */
+.screenshot-block { max-width: 100%; margin: 18px 0; }
+.screenshot-block img { width: 100%; max-width: 100%; height: auto; display: block; border: 1px solid var(--color-border); border-radius: 6px; background: #000; }
+.screenshot-block.narrow { max-width: 460px; }
+.screenshot-block.mid { max-width: 620px; }
+.screenshot-block figcaption { font-size: 0.76rem; color: var(--color-text-dim); margin-top: 8px; line-height: 1.55; }
+.screenshot-block figcaption b { color: var(--color-teal); font-weight: 600; letter-spacing: 0.08em; font-size: 0.62rem; text-transform: uppercase; margin-right: 6px; }
+.step-media .screenshot-block { margin: 0; }
+pre { max-width: 100%; overflow-x: auto; background: #081322; border: 1px solid var(--color-border); border-radius: 6px; padding: 14px 16px; margin: 12px 0 18px; font-size: 0.76rem; line-height: 1.6; color: var(--color-text-primary); }
+.code-label { display: block; margin: 16px 0 -4px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-teal); }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+
+/* compact lists */
+.fix-list { display: grid; gap: 8px; margin: 14px 0 22px; }
+.fix { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 10px 14px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; font-size: 0.84rem; }
+.fix p { margin: 0; font-size: 0.84rem; line-height: 1.55; }
+.prompt-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 22px; }
+.prompt { padding: 10px 14px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; min-width: 0; }
+.prompt-q { display: block; font-size: 0.84rem; color: var(--color-text-primary); margin-bottom: 4px; line-height: 1.45; }
+details { margin: 12px 0 18px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; padding: 10px 16px; }
+details summary { cursor: pointer; font-size: 0.86rem; font-weight: 600; color: var(--color-text-primary); }
+details[open] summary { margin-bottom: 8px; }
+details p { font-size: 0.86rem; }
+details pre { margin-bottom: 4px; }
+
+/* cta + footer */
+.cta { margin-top: 8px; padding: 22px 26px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; }
+.cta h2 { font-size: 1.05rem; margin-bottom: 8px; }
+.cta p { margin-bottom: 12px; }
+.cta-btn { display: inline-block; padding: 8px 16px; border-radius: 4px; background: var(--color-teal); color: var(--color-base); font-weight: 600; font-size: 0.85rem; text-decoration: none; }
+.cta-sub { margin-left: 14px; font-size: 0.8rem; color: var(--color-teal); text-decoration: none; }
+footer { max-width: 1100px; margin: 0 auto; padding: 28px 48px 28px calc(var(--sidebar-w) + 48px); border-top: 1px solid var(--color-border); font-size: 0.78rem; color: var(--color-text-dim); }
+footer a { color: var(--color-teal); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+footer p { font-size: 0.78rem; margin-bottom: 8px; color: var(--color-text-dim); }
+
+/* Keep short landscape phones on the mobile layout, including Pixel 8 at 915px. */
+@media (max-width: 900px), (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  .sidebar { display: none; }
+  .hero { padding: calc(52px + 40px) 16px 36px; }
+  .content { padding: 28px 16px 48px; }
+  footer { padding: 24px 16px; }
+  .mobile-toc { display: flex; position: sticky; top: 52px; z-index: 90; gap: 0.5rem; padding: 0.65rem 1rem; overflow-x: auto; background: var(--color-base); border-bottom: 1px solid var(--color-border); width: 100vw; margin-left: calc(-50vw + 50%); margin-right: calc(-50vw + 50%); scrollbar-width: none; }
+  .mobile-toc::-webkit-scrollbar { display: none; }
+  .mobile-toc a { flex-shrink: 0; padding: 0.35rem 0.75rem; border-radius: 999px; border: 1px solid var(--color-border); background: rgba(255,255,255,0.04); color: var(--color-text-secondary); text-decoration: none; font-size: 0.78rem; white-space: nowrap; }
+  .mobile-toc a.active { background: var(--color-teal); color: var(--color-base); border-color: var(--color-teal); }
+  article section[id], article h3[id] { scroll-margin-top: 128px; }
+  .pipeline { grid-template-columns: 1fr; }
+  .pstep::before, .pstep::after { display: none !important; }
+  .grid.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .grid.c2, .grid.c3, .prompt-list { grid-template-columns: 1fr; }
+  .fix { grid-template-columns: 1fr; gap: 4px; }
+  .topbar-site { display: none; }
+  .cta-sub { display: block; margin: 12px 0 0; }
+}
+@media (max-width: 900px) and (orientation: landscape), (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  .screenshot-block img { max-width: 100%; width: auto; height: auto; max-height: calc(100vh - 52px - 56px); object-fit: contain; margin-left: auto; margin-right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="https://conditionalaccess.tech" class="topbar-left">
+    <img src="https://conditionalaccess.tech/assets/NewConditionalaccess.tech.png" alt="" />
+    <span class="topbar-site">conditionalaccess.tech</span>
+    <span class="topbar-divider"></span>
+    <span class="topbar-article">MCP Server for IT Admins</span>
+  </a>
+  <a href="https://conditionalaccess.tech/articles.html" class="topbar-right">← All Articles</a>
+</header>
+
+<div class="hero">
+  <span class="eyebrow">Microsoft Entra · MCP</span>
+  <h1>Set up the Microsoft MCP Server for IT Admins</h1>
+  <p class="subtitle">Microsoft's admin MCP server lets an AI client read and change Entra data in plain English. Here's what it does, why the permission model matters, and how to connect it.</p>
+  <div class="hero-meta">
+    <span class="tag">Entra ID</span>
+    <span class="tag">Microsoft Graph</span>
+    <span class="tag">MCP</span>
+    <span>December 10, 2026</span>
+    <span>Jon Hope</span>
+  </div>
+</div>
+
+<nav class="mobile-toc" aria-label="Article sections">
+  <a href="#intro" class="active">My take</a>
+  <a href="#s01">What it is</a>
+  <a href="#s02">How it runs</a>
+  <a href="#s03">Why it matters</a>
+  <a href="#s04">Set it up</a>
+  <a href="#s05">See it work</a>
+  <a href="#s06">Check the logs</a>
+  <a href="#s07">Migrate</a>
+  <a href="#closing">Next</a>
+</nav>
+
+<div class="layout">
+
+  <nav class="sidebar" aria-label="Article sections">
+    <span class="sidebar-label">In this article</span>
+    <ul class="sidebar-nav">
+      <li><a href="#intro" class="sidebar-item"><span class="sidebar-num">↑</span>My take</a></li>
+      <li><a href="#s01" class="sidebar-item"><span class="sidebar-num">01</span>What the server is</a></li>
+      <li><a href="#s02" class="sidebar-item"><span class="sidebar-num">02</span>How a request runs</a></li>
+      <li><a href="#s03" class="sidebar-item"><span class="sidebar-num">03</span>Why it matters</a></li>
+      <li><a href="#s04" class="sidebar-item"><span class="sidebar-num">04</span>Let's set it up</a></li>
+      <li><a href="#s04-register" class="sidebar-item sidebar-sub">Register the app</a></li>
+      <li><a href="#s04-claude" class="sidebar-item sidebar-sub">Connect Claude</a></li>
+      <li><a href="#s04-copilot" class="sidebar-item sidebar-sub">Connect Copilot app</a></li>
+      <li><a href="#s04-others" class="sidebar-item sidebar-sub">Other clients</a></li>
+      <li><a href="#s04-fix" class="sidebar-item sidebar-sub">If sign-in fails</a></li>
+      <li><a href="#s05" class="sidebar-item"><span class="sidebar-num">05</span>See it work</a></li>
+      <li><a href="#s05-read" class="sidebar-item sidebar-sub">Read something</a></li>
+      <li><a href="#s05-write" class="sidebar-item sidebar-sub">Change something</a></li>
+      <li><a href="#s06" class="sidebar-item"><span class="sidebar-num">06</span>Check what it did</a></li>
+      <li><a href="#s07" class="sidebar-item"><span class="sidebar-num">07</span>Moving off /enterprise</a></li>
+      <li role="separator" class="sidebar-divider"></li>
+      <li><a href="#closing" class="sidebar-item"><span class="sidebar-num" style="opacity:0.4">↓</span>What's coming next</a></li>
+    </ul>
+  </nav>
+
+  <main class="content">
+  <article>
+
+    <section id="intro">
+      <span class="eyebrow">My take</span>
+      <h2>Why I care about this one</h2>
+      <figure class="screenshot-block mid">
+        <img width="1266" height="749" decoding="async" src="images/mcp-server-for-it-admins/graph-call-overview.png" alt="Hand-made diagram of a Microsoft Graph call: the graph.microsoft.com address, the v1 or beta version, the endpoint, and the OData query options select, filter, expand, top, orderby and count" loading="lazy">
+        <figcaption><b>Diagram</b>How I break down a Graph call: address, version, endpoint, then the OData query.</figcaption>
+      </figure>
+      <p class="prose">I still remember sitting at my kitchen counter making this image by hand. I know, what a crazy concept in the world of AI. I was talking with Jan Bakker that day because I wanted to understand Graph API endpoints better, and I'd started working them out and testing Graph API on my own. Infrastructure as Code has always been a core part of my role. Graph is how you make IaC a reality in M365, where most of my career was Bicep doing the same thing in Azure.</p>
+      <p class="prose">Jan told me I needed to try Lokka, and I haven't looked back. My Graph API skills took off, and it was like having a teacher on hand who explained in plain English how to talk to the backend. That's what MCP does. It's a universal connector that helps us integrate with the systems we manage.</p>
+      <p class="prose">These days it's less about "here's the individual endpoint" and more about "here's how you take that and build a locked-down, secure M365 environment". I still update and advance those baselines in my repo: <a href="https://github.com/Jhope188/LearnGraphAPI/tree/main/Baseline" target="_blank" rel="noopener" style="color:var(--color-teal)">LearnGraphAPI/Baseline</a>.</p>
+      <p class="prose">MCP has changed how I configure and operate security inside an M365 environment. The recordings below show me listing Conditional Access policies and adding an owner to a group. Say you realize you forgot a break-glass group on a policy. You can ask the agent to prepare the fix, check the exact policy and group, and approve the change. You still need to understand the policy and the effect of an exclusion.</p>
+      <p class="prose">I wrote up Ignite this past year, and meeting Luca Spolidoro from the Entra AI Innovations team and hearing how excited he was about the official Microsoft MCP Server for IT Admins got me excited too. If you haven't already, watch his sit-down with Merill Fernando: <a href="https://youtu.be/QAG-Ft1JypM?si=mIMlx70lqYLf8FWo" target="_blank" rel="noopener" style="color:var(--color-teal)">Luca Spolidoro and Merill Fernando on the MCP server</a>. It was one of the best announcements at Ignite, and every admin should be digging into it.</p>
+    </section>
+
+    <section id="s01">
+      <span class="eyebrow">Section 01</span>
+      <h2>What the server is</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://learn.microsoft.com/graph/mcp-server/overview" target="_blank" rel="noopener">Overview of Microsoft MCP Server for IT Admins</a>
+        <a href="https://learn.microsoft.com/graph/whats-new-overview#november-2026-new-and-generally-available" target="_blank" rel="noopener">What's new in Microsoft Graph</a>
+      </div>
+      <p class="prose">Microsoft now hosts an MCP server for admins at <span class="mono">https://mcp.svc.cloud.microsoft/admin</span>. Point an MCP client at it, sign in, and you can ask questions about your Entra tenant in plain English. The server turns each question into Microsoft Graph calls and runs them as you.</p>
+      <p class="prose">It replaces Microsoft MCP Server for Enterprise. The old <span class="mono">/enterprise</span> endpoint is deprecated but keeps working for a few months, so there's time to move clients over. Microsoft lists the change in the November 2026 new and generally available section of What's new in Microsoft Graph.</p>
+
+      <div class="grid c2">
+        <div class="mini"><div class="mini-top"><span class="mini-name">Microsoft Entra</span><span class="badge badge-ok">Read + write</span></div><p>Users, groups, apps, devices and admin actions.</p></div>
+        <div class="mini"><div class="mini-top"><span class="mini-name">Microsoft Intune</span><span class="badge badge-warn">Read only</span></div><p>Device and policy data. Reporting APIs are excluded.</p></div>
+        <div class="mini"><div class="mini-top"><span class="mini-name">Mail, files, Teams</span><span class="badge badge-danger">Not covered</span></div><p>Those belong to Work IQ MCP.</p></div>
+        <div class="mini"><div class="mini-top"><span class="mini-name">Clouds</span><span class="badge badge-warn">Global only</span></div><p>US Government L4 and L5 and China (21Vianet) aren't available yet.</p></div>
+      </div>
+      <p class="prose">Microsoft's examples cover Conditional Access and MFA, role assignments and PIM, app ownership and permissions, access reviews, devices, sign-in and audit logs, and license counts.</p>
+    </section>
+
+    <section id="s02">
+      <span class="eyebrow">Section 02</span>
+      <h2>How a request runs</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://learn.microsoft.com/graph/mcp-server/overview#how-it-works" target="_blank" rel="noopener">How it works</a>
+        <a href="https://learn.microsoft.com/graph/mcp-server/overview#tools" target="_blank" rel="noopener">Tools</a>
+      </div>
+      <p class="prose">The server helps the model build queries using an index of more than 500 real Graph examples. The agent searches it before building a call, but you still need to check the target and proposed change. Here's the path for "How many users do we have in our Microsoft Entra tenant?"</p>
+
+      <div class="pipeline">
+        <div class="pstep"><div class="phead"><span class="pnum">1</span><span class="actor llm">Client LLM</span></div><span class="plabel">Pick the intent</span><p>Reads the prompt and calls <span class="mono">microsoft_graph_suggest_queries</span>.</p></div>
+        <div class="pstep server"><div class="phead"><span class="pnum">2</span><span class="actor srv">MCP server</span></div><span class="plabel">Search the examples</span><p>Matches the intent against the index and returns candidate calls.</p></div>
+        <div class="pstep"><div class="phead"><span class="pnum">3</span><span class="actor llm">Client LLM</span></div><span class="plabel">Choose a call</span><p>Picks <span class="mono">GET /users/$count</span> and fills in the parameters.</p></div>
+        <div class="pstep"><div class="phead"><span class="pnum">4</span><span class="actor llm">Client LLM</span></div><span class="plabel">Run it as you</span><p>Calls <span class="mono">microsoft_graph_get</span> with <span class="mono">ConsistencyLevel: eventual</span>, using your roles and the app's consented permissions.</p></div>
+        <div class="pstep server"><div class="phead"><span class="pnum">5</span><span class="actor graph">Graph</span></div><span class="plabel">Call Graph</span><p>The server sends the request to Microsoft Graph and returns the response.</p></div>
+        <div class="pstep"><div class="phead"><span class="pnum">6</span><span class="actor llm">Client LLM</span></div><span class="plabel">Answer in plain English</span><p>Turns the raw response into a sentence.</p></div>
+      </div>
+      <p class="pipe-note">A change takes the same path through a write tool. The server stops first and asks you to confirm before it calls Graph.</p>
+
+      <h3>The eight tools</h3>
+      <div class="grid c2">
+        <div class="mini">
+          <div class="mini-top"><span class="mini-name">Find and read</span><span class="badge badge-ok">Read</span></div>
+          <p><span class="mono">microsoft_graph_suggest_queries</span> finds calls that match your intent.</p>
+          <p style="margin-top:6px"><span class="mono">microsoft_graph_get</span> runs read-only calls.</p>
+          <p style="margin-top:6px"><span class="mono">microsoft_graph_list_properties</span> returns entity properties so queries come out right.</p>
+        </div>
+        <div class="mini">
+          <div class="mini-top"><span class="mini-name">Change and request</span><span class="badge badge-warn">Write</span></div>
+          <p><span class="mono">microsoft_graph_post</span>, <span class="mono">_put</span>, <span class="mono">_patch</span> and <span class="mono">_delete</span> create, replace, update and remove resources.</p>
+          <p style="margin-top:6px"><span class="mono">request_access</span> asks for missing access: an access package, a PIM activation or a new permission grant.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s03">
+      <span class="eyebrow">Section 03</span>
+      <h2>Why it matters</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://learn.microsoft.com/graph/mcp-server/overview#authorization-and-permissions" target="_blank" rel="noopener">Authorization and permissions</a>
+        <a href="https://learn.microsoft.com/graph/mcp-server/overview#licensing-and-costs" target="_blank" rel="noopener">Licensing and costs</a>
+      </div>
+      <p class="prose">The plain English part is what shows up in a demo. Help desk staff can ask who hasn't signed in for a month without knowing the endpoint, and the agent shows every Graph call it ran, so you can reuse it in a script.</p>
+      <p class="prose">The part that matters for security is how the server is authorized. It supports delegated permissions only. A request works when both the permissions consented to the client app and your own roles allow it. There's no application-permission path, so no standing identity with tenant-wide rights sits behind a chat window. Consent never gives you more than your own access, and PIM activation still applies. There are five places to tighten it.</p>
+
+      <div class="grid c3">
+        <div class="mini"><span class="layer-num">1</span><span class="mini-name">App permissions</span><p style="margin-top:4px">Grant only what your scenarios need. Read-only setups get read permissions only.</p></div>
+        <div class="mini"><span class="layer-num">2</span><span class="mini-name">User roles</span><p style="margin-top:4px">Entra roles still apply, including PIM activation.</p></div>
+        <div class="mini"><span class="layer-num">3</span><span class="mini-name">User assignment</span><p style="margin-top:4px">Set Assignment required to Yes and only assigned users can sign in.</p></div>
+        <div class="mini"><span class="layer-num">4</span><span class="mini-name">Tool selection</span><p style="margin-top:4px">Expose only the tools a client needs, such as post and patch without delete.</p></div>
+        <div class="mini"><span class="layer-num">5</span><span class="mini-name">Confirmation</span><p style="margin-top:4px">You confirm every write. Clients without elicitation support get read tools only.</p></div>
+      </div>
+
+      <p class="prose">When you lack access, the agent can call <span class="mono">request_access</span>. It follows your existing policies, so access package approvals, PIM settings and consent settings still apply.</p>
+      <p class="prose">There's no extra cost or separate license. You still need licenses for the data you read: PIM data, for example, needs Microsoft Entra ID Governance or Entra ID P2. Each user can make 100 requests per minute to the server, and Graph throttling applies on top.</p>
+    </section>
+
+    <section id="s04">
+      <span class="eyebrow">Section 04</span>
+      <h2>Let's set it up</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://learn.microsoft.com/graph/mcp-server/get-started" target="_blank" rel="noopener">Get started with Microsoft MCP Server for IT Admins</a>
+        <a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/grant-admin-consent" target="_blank" rel="noopener">Grant tenant-wide admin consent</a>
+        <a href="https://learn.microsoft.com/graph/permissions-reference" target="_blank" rel="noopener">Graph permissions reference</a>
+      </div>
+      <p class="prose">You need an Entra tenant and an account with Cloud Application Administrator or Application Administrator to register the app and grant consent. Everyone using the client needs the Entra roles for whatever they ask it to do, because every request runs with their permissions.</p>
+      <p class="prose">Most clients need their own app registration. Dynamic Client Registration isn't supported, and neither is the Visual Studio Code default app. Clients that support Client ID Metadata Documents (CIMD), such as Claude Code, don't need a registration at all. You do the registration once per tenant for each client.</p>
+
+      <h3 id="s04-register">Register the app</h3>
+      <div class="steps">
+        <div class="step-block"><div class="step-num">1</div><div class="step-content"><span class="step-label">Start a new registration</span><p>In the Entra admin center, go to App registrations and select New registration. Name it after the client, such as MCP Server for IT Admins - Claude, because you'll have one per client.</p></div></div>
+        <div class="step-block"><div class="step-num">2</div><div class="step-content"><span class="step-label">Pick single tenant and add the redirect URI</span><p>Choose Accounts in this organizational directory only. For the redirect URI, pick the public client platform (Mobile and desktop applications) and paste your client's URI from the list further down. The one in the screenshot is for Claude. Don't pick Web: Entra then treats the app as a confidential client and asks for a secret.</p>
+          <div class="step-media"><figure class="screenshot-block mid"><img width="1011" height="791" decoding="async" src="images/mcp-server-for-it-admins/register-app.png" alt="Entra Register an application form with the name MCP Server for IT Admins - Claude, single tenant, and the Claude redirect URI entered" loading="lazy"><figcaption><b>Entra</b>The registration form filled in for the Claude desktop app. This is an edited screenshot, so your portal may label the platform slightly differently.</figcaption></figure></div></div></div>
+        <div class="step-block"><div class="step-num">3</div><div class="step-content"><span class="step-label">Check the redirect URI</span><p>Open Authentication afterwards and confirm the URI sits under Mobile and desktop applications. The portal rejects <span class="mono">http://127.0.0.1</span>, so for the GitHub Copilot app you add that one in the Manifest instead, under <span class="mono">publicClient.redirectUris</span>.</p>
+          <div class="step-media"><figure class="screenshot-block mid"><img width="2122" height="1302" decoding="async" src="images/mcp-server-for-it-admins/redirect-uri.png" alt="Entra admin center Authentication blade showing one redirect URI under Mobile and desktop applications" loading="lazy"><figcaption><b>Entra</b>One redirect URI, under Mobile and desktop applications.</figcaption></figure></div></div></div>
+        <div class="step-block"><div class="step-num">4</div><div class="step-content"><span class="step-label">Add the Graph delegated permissions</span><p>Go to API permissions, then Add a permission, Microsoft Graph, Delegated permissions. Add these two first, then whatever your scenarios need, such as <span class="mono">User.Read.All</span> or <span class="mono">Policy.Read.All</span>.</p>
+          <div class="perm-list">
+            <div class="perm"><span class="mono">MCP.Server.Access</span><span>Lets the client call the server. Needs admin consent.</span></div>
+            <div class="perm"><span class="mono">User.Read</span><span>Signs you in and reads your profile.</span></div>
+          </div></div></div>
+        <div class="step-block"><div class="step-num">5</div><div class="step-content"><span class="step-label">Grant admin consent on the API permissions page</span><p>Select Grant admin consent for your tenant. Don't count on the prompt at sign-in: the client only requests the two required permissions, so it doesn't cover your scenario permissions. Afterwards, each permission should show Granted.</p>
+          <div class="step-media"><figure class="screenshot-block"><img width="1050" height="202" decoding="async" src="images/mcp-server-for-it-admins/delegated-permissions.png" alt="Entra API permissions list showing MCP.Server.Access as a delegated Microsoft Graph permission with admin consent required and status Granted" loading="lazy"><figcaption><b>Entra</b><span class="mono">MCP.Server.Access</span> as a delegated Graph permission. Admin consent is required, and it shows Granted for the tenant.</figcaption></figure></div></div></div>
+        <div class="step-block"><div class="step-num">6</div><div class="step-content"><span class="step-label">Optional: limit who can sign in</span><p>In Enterprise applications, open the app, go to Properties, and set Assignment required to Yes. Then open Users and groups and assign the users or groups you want. Anyone else gets AADSTS50105 at sign-in.</p>
+          <div class="step-media"><figure class="screenshot-block mid"><img width="730" height="75" decoding="async" src="images/mcp-server-for-it-admins/assignment-required.png" alt="Enterprise application Properties showing Assignment required set to Yes" loading="lazy"><figcaption><b>Entra</b>Assignment required set to Yes on the enterprise application.</figcaption></figure></div>
+          <div class="step-media" style="margin-top:14px"><figure class="screenshot-block"><img width="1262" height="310" decoding="async" src="images/mcp-server-for-it-admins/assigned-users-groups.png" alt="Enterprise application Users and groups page listing one user and one security group assigned with Default Access" loading="lazy"><figcaption><b>Entra</b>One user and one security group assigned. I use a group so access follows membership.</figcaption></figure></div></div></div>
+        <div class="step-block"><div class="step-num">7</div><div class="step-content"><span class="step-label">Copy the Application (client) ID</span><p>It's on the app's Overview page, and every client asks for it.</p></div></div>
+      </div>
+
+      <h3 id="s04-claude">Connect Claude</h3>
+      <div class="callout">
+        <span class="callout-label">Claude desktop app</span>
+        <p>I set this up in the Claude desktop app, and the redirect URI <span class="mono">https://claude.ai/api/mcp/auth_callback</span> is the one for that setup. Learn lists the same URI for claude.ai and the Claude mobile app, so one registration covers all three. Other clients need their own URI and their own registration.</p>
+      </div>
+      <div class="steps">
+        <div class="step-block"><div class="step-num">1</div><div class="step-content"><span class="step-label">Open the plugins page</span><p>In Claude, open Plugins. Your existing connectors are listed here, and the finished one shows up in the same place. The Add button is at the top right of the page.</p>
+          <div class="step-media"><figure class="screenshot-block mid"><img width="1016" height="727" decoding="async" src="images/mcp-server-for-it-admins/claude-plugins.png" alt="Claude settings Plugins page listing connectors, including Microsoft MCP Server for IT Admins - Claude as a custom connector" loading="lazy"><figcaption><b>Claude</b>The Plugins page with the finished connector at the bottom of the list.</figcaption></figure></div></div></div>
+        <div class="step-block"><div class="step-num">2</div><div class="step-content"><span class="step-label">Add a custom connector</span><p>Choose Add custom connector and enter <span class="mono">https://mcp.svc.cloud.microsoft/admin</span> as the Server URL.</p>
+          <div class="step-media"><figure class="screenshot-block mid"><img width="730" height="307" decoding="async" src="images/mcp-server-for-it-admins/claude-add-connector.png" alt="Claude Add custom connector dialog with the Server URL set to https://mcp.svc.cloud.microsoft/admin" loading="lazy"><figcaption><b>Claude</b>The server URL goes in as shown. This is an edited screenshot with the URL filled in.</figcaption></figure></div></div></div>
+        <div class="step-block"><div class="step-num">3</div><div class="step-content"><span class="step-label">Paste the client ID</span><p>Open Advanced settings, enter your app's Application (client) ID, and leave the client secret empty.</p></div></div>
+        <div class="step-block"><div class="step-num">4</div><div class="step-content"><span class="step-label">Connect and sign in</span><p>Save the connector, select Connect, and sign in with an account from your tenant.</p></div></div>
+        <div class="step-block"><div class="step-num">5</div><div class="step-content"><span class="step-label">Check the tools</span><p>The connector page shows the server as Connected and lists its tools, split into read-only and write or delete.</p>
+          <div class="step-media"><figure class="screenshot-block"><img width="1142" height="768" decoding="async" src="images/mcp-server-for-it-admins/claude-tools.png" alt="Claude connector page for Microsoft MCP Server for IT Admins showing the /admin URL, read-only tools and write or delete tools" loading="lazy"><figcaption><b>Claude</b>Read-only: <span class="mono">microsoft_graph_get</span>, <span class="mono">list_properties</span>, <span class="mono">suggest_queries</span>. Write or delete: <span class="mono">delete</span>, <span class="mono">patch</span>, <span class="mono">post</span>, <span class="mono">put</span> and <span class="mono">request_access</span>.</figcaption></figure></div></div></div>
+        <div class="step-block"><div class="step-num">6</div><div class="step-content"><span class="step-label">Ask a read question</span><p>Try "How many users are in my tenant?" or search for groups by name, like below.</p>
+          <div class="step-media"><figure class="screenshot-block"><img width="1494" height="960" decoding="async" src="images/mcp-server-for-it-admins/breakglass-query.png" alt="Claude listing Breakglass groups with their names, IDs, creation dates and Conditional Access exclusion counts" loading="lazy"><figcaption><b>First query</b>Groups with Breakglass in the name, including their Conditional Access exclusion counts.</figcaption></figure></div></div></div>
+      </div>
+      <details>
+        <summary>If your client asks for scopes</summary>
+        <p>Most clients discover them on their own. If yours asks, enter these two with the server URL as the prefix. Leave scenario permissions like <span class="mono">User.Read.All</span> out, because the server calls Graph with what you consented on the app registration.</p>
+        <pre>https://mcp.svc.cloud.microsoft/admin/MCP.Server.Access https://mcp.svc.cloud.microsoft/admin/User.Read</pre>
+      </details>
+
+      <h3 id="s04-copilot">Connect the GitHub Copilot app</h3>
+      <div class="steps">
+        <div class="step-block"><div class="step-num">1</div><div class="step-content"><span class="step-label">Register an app with no redirect URI yet</span><p>Follow the registration steps above, but skip the redirect URI on the form. Add the same two permissions and grant admin consent.</p></div></div>
+        <div class="step-block"><div class="step-num">2</div><div class="step-content"><span class="step-label">Add 127.0.0.1 in the manifest</span><p>Open the app's Manifest and add <span class="mono">http://127.0.0.1</span> to <span class="mono">publicClient.redirectUris</span>, keeping any entries that are already there.</p></div></div>
+        <div class="step-block"><div class="step-num">3</div><div class="step-content"><span class="step-label">Add the server</span><p>In the Copilot app, go to Customize, then MCP, then Add server, and select HTTP. Set the name to <span class="mono">mcp-admin</span>, the URL to <span class="mono">https://mcp.svc.cloud.microsoft/admin</span>, and the OAuth Client ID to your app's client ID.</p></div></div>
+        <div class="step-block"><div class="step-num">4</div><div class="step-content"><span class="step-label">Sign in</span><p>Select Sign in and use an account from your tenant. Learn lists the Copilot app as supporting write actions.</p></div></div>
+      </div>
+
+      <h3 id="s04-others">Other clients</h3>
+      <p class="prose">Any MCP client that supports OAuth with CIMD or a preregistered client ID works. Writes also need elicitation support on MCP protocol version 2026-07-28. Clients without it still get the read tools.</p>
+      <div class="grid c3">
+        <div class="mini"><div class="mini-top"><span class="mini-name">VS Code</span><span class="badge badge-ok">Writes</span></div><p><span class="mono">http://localhost</span></p></div>
+        <div class="mini"><div class="mini-top"><span class="mini-name">GitHub Copilot app</span><span class="badge badge-ok">Writes</span></div><p><span class="mono">http://127.0.0.1</span> via manifest</p></div>
+        <div class="mini"><div class="mini-top"><span class="mini-name">Copilot CLI</span><span class="badge badge-ok">Writes</span></div><p><span class="mono">http://127.0.0.1</span> via manifest</p></div>
+        <div class="mini"><div class="mini-top"><span class="mini-name">Claude Code</span><span class="badge badge-ok">Writes</span></div><p>CIMD, no app registration</p></div>
+        <div class="mini"><div class="mini-top"><span class="mini-name">ChatGPT</span><span class="badge badge-ok">Writes</span></div><p>Callback URL from the app setup</p></div>
+        <div class="mini"><div class="mini-top"><span class="mini-name">Claude apps</span><span class="badge badge-danger">Denied per Learn</span></div><p><span class="mono">https://claude.ai/api/mcp/auth_callback</span></p></div>
+      </div>
+      <p class="prose">Copilot Studio and Microsoft Foundry connect from a hosted connector with a Web registration. Learn lists them for read queries, not writes.</p>
+      <span class="code-label">Claude Code</span>
+      <pre>claude mcp add --transport http it-admin-mcp https://mcp.svc.cloud.microsoft/admin</pre>
+      <p class="prose">Then run <span class="mono">/mcp</span>, select <span class="mono">it-admin-mcp</span>, and sign in. In each tenant an administrator signs in first to grant admin consent.</p>
+      <span class="code-label">VS Code: mcp.json</span>
+      <pre>{
+  "servers": {
+    "mcp-admin": {
+      "type": "http",
+      "url": "https://mcp.svc.cloud.microsoft/admin",
+      "oauth": {
+        "clientId": "&lt;REGISTERED_APP_CLIENT_ID&gt;"
+      }
+    }
+  }
+}</pre>
+      <p class="prose">Open it with MCP: Open User Configuration from the Command Palette, start the server, and sign in.</p>
+
+      <h3 id="s04-fix">If sign-in fails</h3>
+      <div class="fix-list">
+        <div class="fix"><span class="mono">AADSTS50011</span><p>Redirect URI mismatch. Add the client's URI under Mobile and desktop applications. Add <span class="mono">http://127.0.0.1</span> through the manifest.</p></div>
+        <div class="fix"><span class="mono">AADSTS7000218</span><p>The redirect URI is under Web, so Entra wants a secret. Move it to Mobile and desktop applications.</p></div>
+        <div class="fix"><span class="mono">AADSTS65001</span><p>Consent is missing. Grant admin consent for <span class="mono">MCP.Server.Access</span> and the other permissions that need it.</p></div>
+        <div class="fix"><span class="mono">AADSTS50105</span><p>Assignment required is Yes and you aren't assigned. Assign the user or one of their groups.</p></div>
+        <div class="fix"><span class="mono">Graph 403</span><p>The app lacks the permission or you lack the role. Add the permission and consent, activate the role in PIM, or let the agent call <span class="mono">request_access</span>.</p></div>
+      </div>
+    </section>
+
+    <section id="s05">
+      <span class="eyebrow">Section 05</span>
+      <h2>See it work</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://learn.microsoft.com/graph/mcp-server/mcp-server-sample-prompts" target="_blank" rel="noopener">Sample prompts</a>
+        <a href="https://learn.microsoft.com/graph/mcp-server/overview#tools" target="_blank" rel="noopener">Tools</a>
+      </div>
+      <p class="prose">Both demos below are from my lab tenant, in the Claude desktop app.</p>
+
+      <h3 id="s05-read">Read something</h3>
+      <p class="prose">I asked for every Conditional Access policy that excludes the break-glass group. The agent ran one filtered Graph query on <span class="mono">conditions/users/excludeGroups</span> and got 62 policies back. Filtering in Graph means it didn't have to page through every policy itself.</p>
+      <figure class="screenshot-block">
+        <img width="800" height="643" decoding="async" src="images/mcp-server-for-it-admins/breakglass-audit.gif" alt="Recording of Claude asking the Entra MCP for all Conditional Access policies that exclude the break-glass group" loading="lazy">
+        <figcaption><b>Recording</b>Break-glass exclusion audit. Result: 62 policies exclude the group.</figcaption>
+      </figure>
+      <p class="prose">More prompts from Microsoft's samples, with the delegated permission each one needs:</p>
+      <div class="prompt-list">
+        <div class="prompt"><span class="prompt-q">Find groups without owners</span><span class="mono">GroupMember.Read.All</span></div>
+        <div class="prompt"><span class="prompt-q">Is MFA enabled for all administrators?</span><span class="mono">Policy.Read.All</span></div>
+        <div class="prompt"><span class="prompt-q">Which Conditional Access policies require MFA?</span><span class="mono">Policy.Read.All</span></div>
+        <div class="prompt"><span class="prompt-q">Show me users flagged as risky</span><span class="mono">IdentityRiskyUser.Read.All</span></div>
+        <div class="prompt"><span class="prompt-q">Which users haven't signed in for 30 days?</span><span class="mono">User.Read.All</span> <span class="mono">AuditLog.Read.All</span></div>
+        <div class="prompt"><span class="prompt-q">Who is eligible for the [role name] role?</span><span class="mono">RoleEligibilitySchedule.Read.Directory</span> <span class="mono">RoleManagement.Read.Directory</span></div>
+      </div>
+      <p class="prose">To see names and emails for members, owners or role assignees, the app also needs <span class="mono">User.ReadBasic.All</span> or <span class="mono">User.Read.All</span>. Without one, Graph returns object IDs only.</p>
+
+      <h3 id="s05-write">Change something</h3>
+      <p class="prose">For the write test I asked Claude to make me owner of a Conditional Access exclusion group. It took a few rounds, and each one is worth seeing.</p>
+      <div class="callout warn">
+        <span class="callout-label">Use a lab group for your first write</span>
+        <p>Adding an owner can let that person manage a group's membership. On a Conditional Access exclusion group, that can affect who bypasses policies. For your first test, use a test group that isn't excluded from any policy. Check the target, permission request and exact write before approving it.</p>
+      </div>
+      <div class="steps">
+        <div class="step-block"><div class="step-num">1</div><div class="step-content"><span class="step-label">Look before you change</span><p>Claude checked the group's owners first. There were none, and it said so instead of treating the empty result as an error.</p>
+          <div class="step-media"><figure class="screenshot-block narrow"><img width="390" height="310" decoding="async" src="images/mcp-server-for-it-admins/owner-check.png" alt="Claude reporting that the group exists but has no owner after reading it through the MCP server" loading="lazy"><figcaption><b>Read first</b>Owner count of 0 on the exclusion group.</figcaption></figure></div></div></div>
+        <div class="step-block"><div class="step-num">2</div><div class="step-content"><span class="step-label">Confirm the write</span><p>Before the POST ran, the client showed the exact Graph request and asked for approval. Only this request is the narrow choice.</p>
+          <div class="step-media"><figure class="screenshot-block narrow"><img width="1000" height="462" decoding="async" src="images/mcp-server-for-it-admins/write-confirmation.png" alt="Claude write-confirmation prompt showing the Graph request and the Only this request approval choice" loading="lazy"><figcaption><b>Confirmation</b>The POST to the group's owners endpoint. Choose Only this request rather than approving similar future requests.</figcaption></figure></div></div></div>
+        <div class="step-block"><div class="step-num">3</div><div class="step-content"><span class="step-label">Grant the missing permission</span><p>The connector only held read permissions, so the write was rejected. Claude offered an Allow additional access prompt. Reconnect starts the consent flow.</p>
+          <div class="step-media"><figure class="screenshot-block narrow"><img width="1095" height="330" decoding="async" src="images/mcp-server-for-it-admins/additional-access.png" alt="Claude prompt reading Allow additional access to continue, with Not now and Reconnect buttons" loading="lazy"><figcaption><b>Permission step</b>The connector asks for a permission it doesn't have yet.</figcaption></figure></div></div></div>
+        <div class="step-block"><div class="step-num">4</div><div class="step-content"><span class="step-label">Run it again</span><p>After reconnecting, the same request went through. The add call returned a 204. Claude's first verification read showed no owners, and a second read showed one. Allow for that delay before you treat a write as failed.</p>
+          <div class="step-media"><figure class="screenshot-block"><img width="720" height="530" decoding="async" src="images/mcp-server-for-it-admins/add-owner.gif" alt="Recording of Claude adding a user as group owner through the Microsoft MCP server and verifying the result" loading="lazy"><figcaption><b>Recording</b>Owner add through <span class="mono">microsoft_graph_post</span>, then two verification reads.</figcaption></figure></div></div></div>
+      </div>
+      <div class="callout warn">
+        <span class="callout-label">Client support for writes</span>
+        <p>Learn's Supported clients table says Claude (claude.ai, desktop and mobile) doesn't support write actions yet because elicitation isn't supported, and tells you to use Claude Code for writes. The recording above shows a write completing in the Claude desktop app in my lab. Check the current table before you plan a workflow around either.</p>
+      </div>
+    </section>
+
+    <section id="s06">
+      <span class="eyebrow">Section 06</span>
+      <h2>Check what it did</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://learn.microsoft.com/graph/mcp-server/overview#logs" target="_blank" rel="noopener">Logs</a>
+        <a href="https://learn.microsoft.com/graph/microsoft-graph-activity-logs-overview" target="_blank" rel="noopener">Microsoft Graph activity logs</a>
+        <a href="https://learn.microsoft.com/graph/mcp-server/overview#security-and-compliance" target="_blank" rel="noopener">Security and compliance</a>
+      </div>
+      <p class="prose">Turn on Microsoft Graph activity logs before anyone uses the server. They record the Graph calls it makes, and every request carries the server's application ID, <span class="mono">e8c77dc2-69b3-43f4-bc51-3213c9d915b4</span>, plus a dedicated user agent.</p>
+      <pre>MicrosoftGraphActivityLogs
+| where TimeGenerated &gt;= ago(30d)
+| where AppId == "e8c77dc2-69b3-43f4-bc51-3213c9d915b4"
+| project RequestId, ClientRequestId, TimeGenerated, UserId, RequestMethod, RequestUri, Scopes, ResponseStatusCode</pre>
+      <p class="prose">Filter on <span class="mono">RequestMethod</span> to review writes, and trace one call with <span class="mono">RequestId</span> and <span class="mono">ClientRequestId</span>. The <span class="mono">Scopes</span> column shows the permissions in the Graph token, not the one that authorized each operation.</p>
+      <p class="prose">The server uses standard Graph telemetry and doesn't log request payloads. Your AI client might store prompts and returned data, so that's the retention policy to read.</p>
+    </section>
+
+    <section id="s07">
+      <span class="eyebrow">Section 07</span>
+      <h2>Moving off /enterprise</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://learn.microsoft.com/graph/mcp-server/get-started#migrate-from-microsoft-mcp-server-for-enterprise" target="_blank" rel="noopener">Migrate from Microsoft MCP Server for Enterprise</a>
+      </div>
+      <p class="prose">The old server used its own <span class="mono">MCP.*</span> scopes. The new one calls Graph with the delegated permissions on your app registration. A client still using the old scopes fails with an invalid scope error until you remove the server entry, add it again with the <span class="mono">/admin</span> URL, and sign in again.</p>
+      <div class="steps">
+        <div class="step-block"><div class="step-num">1</div><div class="step-content"><span class="step-label">Prepare the registration</span><p>Reuse an existing custom app only if its redirect URI matches the client list above.</p></div></div>
+        <div class="step-block"><div class="step-num">2</div><div class="step-content"><span class="step-label">Map each permission</span><p><span class="mono">MCP.&lt;permission&gt;</span> becomes the Graph delegated permission <span class="mono">&lt;permission&gt;</span>, so <span class="mono">MCP.User.Read.All</span> becomes <span class="mono">User.Read.All</span>. Add the two required permissions and grant admin consent.</p></div></div>
+        <div class="step-block"><div class="step-num">3</div><div class="step-content"><span class="step-label">Update the client</span><p>Change the URL to <span class="mono">https://mcp.svc.cloud.microsoft/admin</span>, set the client ID, sign in again, and ask a read question to check.</p></div></div>
+        <div class="step-block"><div class="step-num">4</div><div class="step-content"><span class="step-label">Clean up</span><p>Remove the <span class="mono">/enterprise</span> entry. Once every client has moved, revoke the old <span class="mono">MCP.*</span> grants and keep <span class="mono">MCP.Server.Access</span>. The new endpoint needs no provisioning in your tenant and no Entra PowerShell module.</p>
+          <div class="step-media"><figure class="screenshot-block"><img width="1010" height="293" decoding="async" src="images/mcp-server-for-it-admins/legacy-permissions.png" alt="Entra API permissions list with the Microsoft MCP Server for Enterprise group showing legacy MCP.Application.Read.All, MCP.Device.Read.All and other MCP-prefixed delegated grants" loading="lazy"><figcaption><b>Entra</b>The old grants to remove once every client has moved. They sit under their own group, Microsoft MCP Server for Enterprise, with MCP-prefixed names.</figcaption></figure></div></div></div>
+      </div>
+    </section>
+
+    <section id="closing">
+      <span class="eyebrow">Next</span>
+      <h2>What's coming next</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://learn.microsoft.com/graph/mcp-server/get-started#supported-clients" target="_blank" rel="noopener">Supported clients</a>
+        <a href="https://learn.microsoft.com/graph/mcp-server/get-started#clients-that-support-cimd" target="_blank" rel="noopener">Clients that support CIMD</a>
+      </div>
+      <p class="prose">Claude Code already skips the app registration through CIMD. Learn lists ChatGPT and the Claude apps as not supporting it yet, so for now they still need the registration from section 04.</p>
+      <p class="prose">Until that changes, the registration is your control point. Limit it with Assignment required, start with read permissions only, and turn on Graph activity logs before the first user connects.</p>
+      <div class="cta">
+        <h2>Keep reading</h2>
+        <p>More Entra and Conditional Access write-ups from the lab.</p>
+        <a class="cta-btn" href="https://conditionalaccess.tech/articles.html">Browse All Articles</a>
+        <a class="cta-sub" href="https://conditionalaccess.tech/feed.xml">Subscribe by RSS</a>
+        <a class="cta-sub" href="https://medium.com/@jhope188" target="_blank" rel="noopener">Medium</a>
+      </div>
+    </section>
+
+  </article>
+  </main>
+</div>
+
+<footer>
+  <p>Sources: <a href="https://learn.microsoft.com/graph/mcp-server/overview" target="_blank" rel="noopener">Overview</a> · <a href="https://learn.microsoft.com/graph/mcp-server/get-started" target="_blank" rel="noopener">Get started</a> · <a href="https://learn.microsoft.com/graph/mcp-server/mcp-server-sample-prompts" target="_blank" rel="noopener">Sample prompts</a> · <a href="https://learn.microsoft.com/graph/whats-new-overview#november-2026-new-and-generally-available" target="_blank" rel="noopener">What's new in Microsoft Graph</a> · <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/overview" target="_blank" rel="noopener">Work IQ MCP</a></p>
+  <p>Verified December 2026.</p>
+  <p style="margin-top:16px;">conditionalaccess<span style="color:var(--color-teal)">.tech</span> · Microsoft MVP · Security: Identity &amp; Access</p>
+</footer>
+
+<script>
+(function(){
+  const links = [...document.querySelectorAll('.sidebar-item, .mobile-toc a')];
+  const targets = links.map(a => ({ a, el: document.getElementById((a.getAttribute('href') || '').slice(1)) })).filter(t => t.el);
+  if (!targets.length) return;
+  function top(el){ return el.getBoundingClientRect().top + window.scrollY; }
+  function update(){
+    const y = window.scrollY + 52 + 56 + 24;
+    ['.sidebar-item', '.mobile-toc a'].forEach(sel => {
+      const group = targets.filter(t => t.a.matches(sel));
+      if (!group.length) return;
+      let current = group[0].el;
+      group.forEach(t => { if (top(t.el) <= y) current = t.el; });
+      group.forEach(t => {
+        const on = t.el === current;
+        t.a.classList.toggle('active', on);
+        if (on && sel === '.mobile-toc a') { const bar = t.a.closest('.mobile-toc'); bar.scrollLeft = t.a.offsetLeft - (bar.clientWidth - t.a.offsetWidth) / 2; }
+      });
+    });
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>
