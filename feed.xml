@@ -6,7 +6,25 @@
     <description>Practical thinking on Microsoft Entra ID, M365 Governance, and Conditional Access — by Jon Hope, Microsoft MVP. No fluff, no vendor spin.</description>
     <language>en-gb</language>
     <atom:link href="https://conditionalaccess.tech/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Mon, 23 Nov 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Testing the Maester CA Policy Pack</title>
+      <link>https://conditionalaccess.tech/articles/conditional-access/maester-ca-policy-pack.html</link>
+      <description>What Maester is, what the new CA Policy Pack checks, and what it found in my own Conditional Access setup.</description>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <guid isPermaLink="true">https://conditionalaccess.tech/articles/conditional-access/maester-ca-policy-pack.html</guid>
+      <category>Conditional Access</category>
+    </item>
+
+    <item>
+      <title>Set up the Microsoft MCP Server for IT Admins</title>
+      <link>https://conditionalaccess.tech/articles/entra/mcp-server-for-it-admins.html</link>
+      <description>What the Microsoft MCP Server for IT Admins does, why its permission model matters, and how to connect Claude and other clients to your Entra tenant.</description>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <guid isPermaLink="true">https://conditionalaccess.tech/articles/entra/mcp-server-for-it-admins.html</guid>
+      <category>Entra</category>
+    </item>
+
     <item>
       <title>Microsoft's Focus Is Clear. AI, Agents and E7 Are the Future</title>
       <link>https://conditionalaccess.tech/articles/Ignite/2026/microsofts-focus-is-clear-ai-agents-e7.html</link>

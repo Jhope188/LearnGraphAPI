@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Testing the Maester CA Policy Pack — conditionalaccess.tech</title>
+<meta name="description" content="What Maester is, what the new CA Policy Pack checks, and what it found in my own Conditional Access setup.">
+<link rel="canonical" href="https://conditionalaccess.tech/articles/conditional-access/maester-ca-policy-pack.html">
+<link rel="alternate" type="application/rss+xml" title="conditionalaccess.tech" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Testing the Maester CA Policy Pack">
+<meta property="og:description" content="What Maester is, what the new CA Policy Pack checks, and what it found in my own Conditional Access setup.">
+<meta property="og:url" content="https://conditionalaccess.tech/articles/conditional-access/maester-ca-policy-pack.html">
+<meta property="og:image" content="https://conditionalaccess.tech/assets/og/maester-ca-policy-pack.png">
+<meta property="og:site_name" content="conditionalaccess.tech">
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:author" content="Jon Hope">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Testing the Maester CA Policy Pack">
+<meta name="twitter:description" content="What Maester is, what the new CA Policy Pack checks, and what it found in my own Conditional Access setup.">
+<meta name="twitter:image" content="https://conditionalaccess.tech/assets/og/maester-ca-policy-pack.png">
+<style>
+:root {
+  --color-base: #0a1628;
+  --color-surface: #0d2137;
+  --color-surface-alt: #112840;
+  --color-border: rgba(0,184,176,0.12);
+  --color-teal: #00b8b0;
+  --color-teal-dim: #1a7f7a;
+  --color-teal-glow: rgba(26,127,122,0.20);
+  --color-text-primary: #e8f0f8;
+  --color-text-secondary: #7a9bb5;
+  --color-text-dim: #4a6a80;
+  --color-ok: #00b8b0;
+  --color-warn: #f5c842;
+  --color-danger: #e05533;
+  --sidebar-w: 260px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--color-base);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+pre, code { font-family: 'Cascadia Code', 'Cascadia Mono', 'Consolas', monospace; }
+a { color: var(--color-teal); }
+a:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0 1rem; background: var(--color-base); border-bottom: 1px solid var(--color-border);
+}
+.topbar-left { display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0; color: var(--color-text-primary); text-decoration: none; }
+.topbar-left img { width: 32px; height: 32px; flex-shrink: 0; object-fit: contain; }
+.topbar-site { flex-shrink: 0; white-space: nowrap; font-size: 0.85rem; font-weight: 600; }
+.topbar-divider { width: 1px; height: 18px; flex-shrink: 0; background: var(--color-border); }
+.topbar-article { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: var(--color-text-secondary); }
+.topbar-right { flex-shrink: 0; white-space: nowrap; color: var(--color-teal); font-size: 0.8rem; text-decoration: none; }
+
+.hero {
+  background: radial-gradient(ellipse 55% 55% at 65% 20%, var(--color-teal-glow) 0%, transparent 65%), var(--color-base);
+  padding: calc(52px + 72px) 24px 60px; text-align: center; animation: fadeUp 0.55s ease forwards;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero h1 { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 600; line-height: 1.15; max-width: 820px; margin: 0 auto 18px; }
+.hero .subtitle { color: var(--color-text-secondary); max-width: 620px; margin: 0 auto 28px; line-height: 1.65; }
+.hero-meta { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.75rem; color: var(--color-text-dim); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 3px; background: rgba(0,184,176,0.08); border: 1px solid rgba(0,184,176,0.2); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em; color: var(--color-teal); text-transform: uppercase; }
+.eyebrow { display: block; margin-bottom: 8px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-teal); }
+
+.layout { display: flex; max-width: 1100px; margin: 0 auto; }
+.sidebar { width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: 4rem; height: calc(100vh - 4rem); overflow-y: auto; padding: 28px 0 40px; background: var(--color-surface); border-right: 1px solid var(--color-border); }
+.sidebar-label { display: block; padding: 0 20px; margin-bottom: 10px; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-teal); }
+.sidebar-item { display: block; padding: 7px 20px 7px 18px; border-left: 2px solid transparent; font-size: 0.8rem; line-height: 1.4; text-decoration: none; color: var(--color-text-dim); transition: color 0.15s, border-color 0.15s, background 0.15s; }
+.sidebar-item:hover { color: var(--color-text-secondary); background: rgba(0,184,176,0.04); }
+.sidebar-item.active { color: var(--color-teal); border-left-color: var(--color-teal); background: rgba(0,184,176,0.06); font-weight: 600; }
+.sidebar-num { margin-right: 6px; font-family: 'Cascadia Code', monospace; font-size: 0.62rem; color: var(--color-teal); opacity: 0.6; }
+.sidebar-sub { padding-left: 32px; font-size: 0.75rem; }
+
+.content { flex: 1; min-width: 0; padding: 48px 48px 80px; }
+article { min-width: 0; }
+.prose { max-width: 760px; }
+h2 { font-size: 1.3rem; font-weight: 600; line-height: 1.3; margin-bottom: 14px; color: var(--color-text-primary); }
+h3 { font-size: 1rem; font-weight: 600; margin: 34px 0 10px; color: var(--color-text-primary); }
+p { margin-bottom: 16px; color: var(--color-text-secondary); }
+section { margin-bottom: 60px; }
+section[id], h3[id] { scroll-margin-top: 5rem; }
+
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; padding: 24px 28px; margin: 20px 0; max-width: 760px; }
+.card h3 { margin-top: 0; }
+.card p:last-child { margin-bottom: 0; }
+.table-scroll { overflow-x: auto; margin: 8px 0 24px; max-width: 100%; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 560px; }
+thead tr { background: var(--color-surface-alt); border-bottom: 1px solid rgba(0,184,176,0.2); }
+thead th { padding: 10px 14px; text-align: left; font-size: 0.63rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-teal); }
+tbody tr { border-bottom: 1px solid rgba(0,184,176,0.07); }
+td { padding: 10px 14px; vertical-align: top; color: var(--color-text-secondary); }
+td:first-child { color: var(--color-text-primary); font-weight: 600; }
+
+.callout { background: var(--color-surface); border: 1px solid rgba(0,184,176,0.15); border-left: 3px solid var(--color-teal); border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 20px 0; font-size: 0.9rem; max-width: 760px; }
+.callout p:last-child { margin-bottom: 0; }
+.callout-label { display: block; margin-bottom: 6px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-teal); }
+
+.source-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 20px; padding: 5px 10px; border: 1px solid rgba(0,184,176,0.12); border-radius: 4px; background: rgba(0,184,176,0.05); font-size: 0.7rem; line-height: 1.7; color: var(--color-text-dim); }
+.source-chip span { color: var(--color-teal); font-weight: 600; }
+.source-chip a { color: var(--color-text-secondary); text-decoration: none; }
+.source-chip a:hover { color: var(--color-teal); text-decoration: underline; }
+
+pre { max-width: 760px; margin: 16px 0 20px; padding: 14px 18px; overflow-x: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; font-size: 0.82rem; line-height: 1.6; color: var(--color-text-primary); }
+.mono { padding: 2px 6px; border-radius: 3px; background: rgba(0,184,176,0.08); font-family: 'Cascadia Code', monospace; font-size: 0.76rem; color: var(--color-teal); }
+
+.screenshot-block { max-width: 100%; margin: 24px 0 28px; }
+.screenshot-block.narrow { max-width: 520px; }
+.screenshot-block.medium { max-width: 640px; }
+.screenshot-block a { display: block; }
+.screenshot-block img { width: 100%; max-width: 100%; height: auto; display: block; border: 1px solid var(--color-border); border-radius: 6px; }
+.screenshot-block figcaption { margin-top: 8px; font-size: 0.8rem; line-height: 1.55; color: var(--color-text-secondary); }
+.shot-pair { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin: 24px 0 28px; }
+.shot-pair .screenshot-block { margin: 0; }
+
+.video-link { display: block; max-width: 760px; margin: 20px 0 24px; padding: 16px 20px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; text-decoration: none; }
+.video-link:hover { border-color: rgba(0,184,176,0.35); }
+.video-link .vl-label { display: block; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-teal); margin-bottom: 4px; }
+.video-link .vl-title { display: block; color: var(--color-text-primary); font-weight: 600; line-height: 1.4; }
+.video-link .vl-meta { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--color-text-secondary); }
+
+.badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.badge-ok { background: rgba(0,184,176,0.12); color: var(--color-ok); }
+.badge-warn { background: rgba(245,200,66,0.10); color: var(--color-warn); }
+
+.cta { max-width: 760px; margin-top: 8px; padding: 22px 26px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; }
+.cta h2 { font-size: 1.05rem; margin-bottom: 8px; }
+.cta a.btn { display: inline-block; margin-right: 14px; padding: 8px 16px; border-radius: 4px; background: var(--color-teal); color: var(--color-base); font-weight: 600; font-size: 0.85rem; text-decoration: none; }
+.cta a.sec { font-size: 0.8rem; }
+
+footer { max-width: 1100px; margin: 0 auto; padding: 28px 48px 28px calc(var(--sidebar-w) + 48px); border-top: 1px solid var(--color-border); font-size: 0.78rem; color: var(--color-text-dim); }
+footer p { color: var(--color-text-dim); margin-bottom: 8px; }
+footer a { color: var(--color-teal); }
+
+.mobile-toc { display: none; }
+@media (max-width: 900px), (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  .sidebar { display: none; }
+  .hero { padding: calc(52px + 40px) 16px 36px; }
+  .content { padding: 28px 16px 48px; }
+  footer { padding: 24px 16px; }
+  .mobile-toc {
+    display: flex; position: sticky; top: 52px; z-index: 90; gap: 0.5rem; padding: 0.65rem 1rem; overflow-x: auto;
+    background: var(--color-base); border-bottom: 1px solid var(--color-border);
+  }
+  .mobile-toc a { flex-shrink: 0; padding: 0.35rem 0.75rem; border-radius: 999px; border: 1px solid var(--color-border); background: rgba(255,255,255,0.04); color: var(--color-text-secondary); text-decoration: none; font-size: 0.8rem; white-space: nowrap; }
+  .mobile-toc a.active { background: var(--color-teal); color: var(--color-base); }
+  article h2[id], article h3[id], article section[id] { scroll-margin-top: 128px; }
+}
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape), (max-width: 900px) and (orientation: landscape) {
+  .screenshot-block img { max-width: 100%; width: auto; height: auto; max-height: calc(100vh - 52px - 56px); object-fit: contain; margin-left: auto; margin-right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="https://conditionalaccess.tech" class="topbar-left">
+    <img src="https://conditionalaccess.tech/assets/NewConditionalaccess.tech.png" alt="" />
+    <span class="topbar-site">conditionalaccess.tech</span>
+    <span class="topbar-divider"></span>
+    <span class="topbar-article">Testing the Maester CA Policy Pack</span>
+  </a>
+  <a href="https://conditionalaccess.tech/articles.html" class="topbar-right">← All Articles</a>
+</header>
+
+<div class="hero">
+  <span class="eyebrow">Maester</span>
+  <h1>Testing the Maester CA Policy Pack</h1>
+  <p class="subtitle">What Maester is, what the new CA Policy Pack checks, and what it found in my own Conditional Access setup.</p>
+  <div class="hero-meta"><span class="tag">Maester</span><span class="tag">Conditional Access</span><span class="tag">Policy Packs</span><span>December 10, 2026</span><span>Jon Hope</span></div>
+</div>
+
+<nav class="mobile-toc" aria-label="Article sections">
+  <a href="#s01">01 What is Maester</a>
+  <a href="#s02">02 CA Policy Pack</a>
+  <a href="#s03">03 My testing</a>
+  <a href="#s03a">First run</a>
+  <a href="#s03b">Group owner</a>
+  <a href="#s03c">Findings</a>
+  <a href="#s03e">Discussion</a>
+  <a href="#s03d">Run by run</a>
+</nav>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Article sections">
+    <span class="sidebar-label">In this article</span>
+    <a class="sidebar-item" href="#s01"><span class="sidebar-num">01</span>Why Maester matters</a>
+    <a class="sidebar-item" href="#s02"><span class="sidebar-num">02</span>What the CA Policy Pack checks</a>
+    <a class="sidebar-item" href="#s03"><span class="sidebar-num">03</span>My experience testing it</a>
+    <a class="sidebar-item sidebar-sub" href="#s03a">First run</a>
+    <a class="sidebar-item sidebar-sub" href="#s03b">The group with no owner</a>
+    <a class="sidebar-item sidebar-sub" href="#s03c">Findings worth adding</a>
+    <a class="sidebar-item sidebar-sub" href="#s03e">Results worth discussing</a>
+    <a class="sidebar-item sidebar-sub" href="#s03d">Run by run</a>
+  </nav>
+
+  <main class="content">
+  <article>
+
+    <section id="s01">
+      <span class="eyebrow">Section 01</span>
+      <h2>Why Maester matters</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://maester.dev" target="_blank" rel="noopener">maester.dev</a>
+        <a href="https://www.youtube.com/watch?v=xfs02tjSU24" target="_blank" rel="noopener">Introducing Maester, Merill Fernando (PowerShell.org)</a>
+        <a href="https://maester.dev/blog/maester-v1" target="_blank" rel="noopener">Maester launch recap</a>
+        <a href="https://maester.dev/contributors" target="_blank" rel="noopener">Maester contributors</a>
+        <a href="https://aka.ms/mddr" target="_blank" rel="noopener">Microsoft Digital Defense Report</a>
+      </div>
+      <p class="prose">I remember watching Merill introduce Maester at the PowerShell + DevOps Global Summit in 2024. He shared some powerful metrics, and two slides in particular stuck with me.</p>
+
+      <div class="shot-pair">
+        <figure class="screenshot-block">
+          <img width="1500" height="803" decoding="async" src="images/maester-ca-policy-pack/identity-misconfiguration-slide.png" alt="Slide from Merill Fernando's Maester session citing the Microsoft Digital Defense Report 2023 on insecure configuration of identity platforms" loading="lazy">
+          <figcaption>Merill's slide citing the Microsoft Digital Defense Report 2023: misconfiguration of identity platforms is a common way for attackers to gain high-privilege access.</figcaption>
+        </figure>
+        <figure class="screenshot-block">
+          <img width="1500" height="821" decoding="async" src="images/maester-ca-policy-pack/gartner-forecast-slide.png" alt="Slide from Merill Fernando's Maester session with the Gartner prediction that more than 99 percent of cloud breaches will be traced to preventable misconfigurations" loading="lazy">
+          <figcaption>The Gartner forecast quoted in the talk predicted that, through 2025, more than 99% of cloud breaches would be traced to preventable misconfigurations or end-user mistakes. This was a prediction, not a measured result.</figcaption>
+        </figure>
+      </div>
+
+      <p class="prose">A huge problem we have, especially in the MSP space, is configuration. We build something once with the intention of maintaining it, but life gets busy, technologies change and new clients come on every week or month. What was intended for good slowly starts to crack and dissolve.</p>
+      <p class="prose">I know from working at an MSP first hand that intent didn't always translate into the outcome we wanted. I mean, look at my career! I now work for Inforcer because of exactly that. Inforcer was a way to document and automate those intentions in an IaC method. It also continuously monitors them and improves them, showing what's changed or what needs to change.</p>
+      <p class="prose">That's the problem Maester set out to solve.</p>
+
+      <figure class="screenshot-block medium">
+        <img width="1500" height="818" decoding="async" src="images/maester-ca-policy-pack/maester-launch-slide.png" alt="Slide from the Maester session showing Merill Fernando's LinkedIn and X posts announcing the launch of Maester" loading="lazy">
+        <figcaption>Merill's launch announcement, shown in his session. He describes Maester as an open source test framework you can set up in minutes to test and continuously monitor your Microsoft security configuration, and he credits Fabian Bader and Thomas Naunheim as co-launchers.</figcaption>
+      </figure>
+
+      <p class="prose">Maester is free and open source under the MIT license. It runs on Windows, macOS and Linux, with tests for Microsoft 365, Entra, Azure and Active Directory. It includes checks mapped to CIS and CISA baselines, and Maester 3 can also run Microsoft's Zero Trust Assessment as a pack. When it finishes, it writes a report with prioritized fixes. The idea is to take industry best practices across M365 and give administrators a community-backed way to contribute and expand them as Microsoft keeps changing things.</p>
+
+      <a class="video-link" href="https://www.youtube.com/watch?v=xfs02tjSU24" target="_blank" rel="noopener">
+        <span class="vl-label">Watch the original session</span>
+        <span class="vl-title">Introducing Maester: Your Microsoft 365 test automation framework</span>
+        <span class="vl-meta">Merill Fernando · PowerShell.org · the slides above are from this talk</span>
+      </a>
+
+      <p class="prose">The original launch team deserves a proper mention: <a href="https://maester.dev/contributors/merill" target="_blank" rel="noopener">Merill Fernando</a>, <a href="https://maester.dev/contributors/f-bader" target="_blank" rel="noopener">Fabian Bader</a> and <a href="https://maester.dev/contributors/cloud-architekt" target="_blank" rel="noopener">Thomas Naunheim</a>. Those are the people credited in the 2024 launch announcement shown above.</p>
+      <p class="prose">Today's core maintainers are Merill Fernando, <a href="https://maester.dev/contributors/soulemike" target="_blank" rel="noopener">Michael Soule</a> and <a href="https://maester.dev/contributors/samerde" target="_blank" rel="noopener">Sam Erde</a>. Michael is also credited as a co-creator of Maester. The core maintainers look after the reviews and releases, the test engine and where the project goes next.</p>
+      <p class="prose">The test authors deserve credit too. Jeremy Finney, Eduard Arbona, Justin Middler, Stephan van Rooij, Bastien Pérez and Jos Lieben are among the people researching and writing the checks. The <a href="https://maester.dev/contributors" target="_blank" rel="noopener">contributors page</a> credits their work alongside everyone else helping to build Maester.</p>
+
+      <p class="prose">I've contributed to Maester myself. That's me on the contributors page. But more than the checks, it's the time people invest in reviewing and using the tool that has made this one of the best community-driven initiatives out there.</p>
+
+      <figure class="screenshot-block medium">
+        <img width="1214" height="510" decoding="async" src="images/maester-ca-policy-pack/maester-contributors.png" alt="Maester contributors page showing Jon Hope with one improvement" loading="lazy">
+        <figcaption>The Maester contributors page, with my name in the middle of the top row.</figcaption>
+      </figure>
+
+      <p class="prose">We all owe a huge thanks to the original launch team, today's maintainers and everyone adding tests or improving the reports.</p>
+    </section>
+
+    <section id="s02">
+      <span class="eyebrow">Section 02</span>
+      <h2>What the CA Policy Pack checks</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://packs.maester.cloud/p/ca.inv" target="_blank" rel="noopener">CAInventory on packs.maester.cloud</a>
+        <a href="https://packs.maester.cloud/p/rks.ia" target="_blank" rel="noopener">RKSolutions Intune Anomalies</a>
+        <a href="https://maester.dev" target="_blank" rel="noopener">maester.dev</a>
+      </div>
+      <p class="prose">Most recently, Merill introduced Policy Packs. A pack is a set of extra checks you install into Maester. The results land in the same report as Maester's own tests, so you read one report instead of several. You can browse them all at <a href="https://packs.maester.cloud" target="_blank" rel="noopener">packs.maester.cloud</a>. When I checked, the site listed 29 community packs.</p>
+      <p class="prose">I've been excited to test these, and not only because my buddy Roy built an awesome one for Intune. Roy Klooster (royklo) is a Microsoft MVP, and his <a href="https://packs.maester.cloud/p/rks.ia" target="_blank" rel="noopener">RKSolutions Intune Anomalies</a> pack has 8 tests. It looks for devices that miss protection, drift out of compliance or fall out of management, and for policies that still rely on outdated settings. It's version 0.1.4, published October 26, 2026.</p>
+
+      <figure class="screenshot-block medium">
+        <a href="https://packs.maester.cloud/p/rks.ia" target="_blank" rel="noopener"><img width="1172" height="782" decoding="async" src="images/maester-ca-policy-pack/intune-anomalies-pack.png" alt="Pack page for RKSolutions Intune Anomalies by Roy Klooster on packs.maester.cloud" loading="lazy"></a>
+        <figcaption>The RKSolutions Intune Anomalies pack page. Select the image to open it.</figcaption>
+      </figure>
+
+      <p class="prose">The one I tested here is the Conditional Access pack, <a href="https://packs.maester.cloud/p/ca.inv" target="_blank" rel="noopener">CAInventory</a>, from Joël Prins (0125joel), also a Microsoft MVP, based in the Netherlands. I tested version 0.2.0, published December 7, 2026. It's MIT licensed and lists 104 tests: 94 for Entra ID and 10 for Intune. That includes 103 checks and a separate test that attaches the report pages. Joël describes it as a way to check your tenant's readiness for Conditional Access and see rollout gaps, user registration and authentication methods in one Maester report.</p>
+
+      <figure class="screenshot-block">
+        <a href="https://packs.maester.cloud/p/ca.inv" target="_blank" rel="noopener"><img width="1173" height="1223" decoding="async" src="images/maester-ca-policy-pack/cainventory-pack.png" alt="CAInventory pack page on packs.maester.cloud showing 104 tests, the install command and the author Joël" loading="lazy"></a>
+        <figcaption>The CAInventory pack page. Select the image to open it on packs.maester.cloud.</figcaption>
+      </figure>
+
+      <p class="prose">Besides the tests, the pack adds two pages to the Maester report. The first is Rollout waves, which sorts Conditional Access readiness into three waves: emergency accounts, admins and end users. It shows what is Ready, what is a Gap and what still needs review before each wave can open. The second is Registration and methods, which covers user registration and authentication method usage.</p>
+
+      <figure class="screenshot-block">
+        <img width="1566" height="1063" decoding="async" src="images/maester-ca-policy-pack/rollout-waves.png" alt="CAInventory Rollout waves report page showing waves for emergency accounts, admins and end users" loading="lazy">
+        <figcaption>The Rollout waves page from my 3:45 PM run: 5 gaps, 3 review required, 1 manual confirmation needed and 10 ready. Emergency accounts and End users show "Wave may not open yet", Admins shows "Wave may open".</figcaption>
+      </figure>
+
+      <p class="prose">It needs PowerShell 7 and Maester 3.0 or later. Installing the pack is one command:</p>
+<pre><code>Install-MtPack 0125joel/CAInventory</code></pre>
+      <p class="prose">Set your confirmed emergency-access accounts under <span class="mono">GlobalSettings</span> in <span class="mono">maester-config.json</span>, using <span class="mono">CAInventory.EmergencyAccountUpn</span> or <span class="mono">CAInventory.EmergencyAccountId</span>, before interpreting the emergency-account findings. Then connect and run just this pack:</p>
+<pre><code>Connect-Maester -Service Graph
+Invoke-Maester -Pack CA.Inv -SkipBuiltIn</code></pre>
+      <p class="prose">For Azure and Log Analytics evidence, use <span class="mono">Connect-Maester -Service Graph, Azure</span> instead. Those checks also need Az.Accounts 2.2.0 or later and read access to Entra diagnostic settings and the workspace. Without that connection, the relevant checks are skipped and observed method usage is shown as Not measured.</p>
+      <p class="prose">The pack is read-only. Its Registration and methods page contains user and authentication details, so treat the full report as confidential rather than uploading it publicly.</p>
+    </section>
+
+    <section id="s03">
+      <span class="eyebrow">Section 03</span>
+      <h2>My experience testing it</h2>
+      <div class="source-chip">
+        <span>Source:</span>
+        <a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/protected-actions-overview" target="_blank" rel="noopener">Protected actions in Microsoft Entra ID</a>
+        <a href="https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings" target="_blank" rel="noopener">PIM role settings</a>
+        <a href="https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-create-roles-and-resource-roles-review" target="_blank" rel="noopener">Access reviews of Entra roles in PIM</a>
+      </div>
+      <p class="prose">My first thought when I saw the pack was: bet! Don't threaten me with a good time. So I did what anyone would. I installed it and went to see how good my Conditional Access posture was.</p>
+
+      <h3 id="s03a">First run: 80%</h3>
+      <p class="prose">I started at 80%. Not bad, but not great, and plenty of room to grow. The report for that first run, on December 9 at 10:20 AM, contained 104 tests across two products. 13 failed, 5 of them high severity, 15 needed a closer look and 14 didn't run.</p>
+
+      <figure class="screenshot-block">
+        <img width="1312" height="727" decoding="async" src="images/maester-ca-policy-pack/overview-first-run.png" alt="Maester report overview from the first run showing 80 percent passed, 13 failed, 15 to investigate and 14 skipped" loading="lazy">
+        <figcaption>The first run. 62 passed, 13 failed, 15 marked investigate and 14 skipped. The report estimates that fixing the 5 high-severity failures would take the pass rate to 88%.</figcaption>
+      </figure>
+
+      <p class="prose">I wanted to understand what failed, why, and whether it was all accurate. Maester's "Fix these first" list ranked the failures. These were at the top:</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Rank</th><th>Test</th><th>Test ID</th><th>Severity</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>PIM activation policy (MFA/justification)</td><td><span class="mono">MP.CA.Inv.Identity-11</span></td><td><span class="badge badge-warn">High</span></td></tr>
+            <tr><td>2</td><td>CA exclusion group without an owner</td><td><span class="mono">MP.CA.Inv.Identity-06</span></td><td><span class="badge badge-warn">High</span></td></tr>
+            <tr><td>3</td><td>MFA for guests and external users</td><td><span class="mono">MP.CA.Inv.Identity-21</span></td><td><span class="badge badge-warn">High</span></td></tr>
+            <tr><td>4</td><td>Phishing-resistant MFA enforced for administrators</td><td><span class="mono">MP.CA.Inv.Auth-19</span></td><td><span class="badge badge-warn">High</span></td></tr>
+            <tr><td>5</td><td>App protection policy coverage across the CA target audience</td><td><span class="mono">MP.CA.Inv.Device-11</span></td><td><span class="badge badge-warn">High</span></td></tr>
+            <tr><td>6</td><td>Named locations</td><td><span class="mono">MP.CA.Inv.Condition-01</span></td><td><span class="badge badge-warn">Medium</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="prose">The Action plan page is the quickest way to decide where to start. It puts every failure on a grid of effort against user impact and tells you to start in the green corner: fixes that are cheap and that users won't notice. The report's overview also showed where the work was by product, so you can see how much of it sits in Entra ID and how much in Intune.</p>
+
+      <figure class="screenshot-block">
+        <img width="1566" height="1028" decoding="async" src="images/maester-ca-policy-pack/action-plan-midday.png" alt="Maester action plan from the 3:45 PM run listing 9 failures ranked by what to fix first, with an effort and user impact grid" loading="lazy">
+        <figcaption>The action plan from my 3:45 PM run, when 9 failures were left: 7 in Entra ID and 2 in Intune. The green corner (low effort, low user impact) held 3 failures, 1 of them high severity, and the list below the grid is ranked in the order to fix them.</figcaption>
+      </figure>
+
+      <p class="prose">I went through the outcomes and agreed with a lot of it. Then I noticed a mistake of my own.</p>
+
+      <h3 id="s03b">The group with no owner</h3>
+      <p class="prose">One of my scripts hadn't made me an owner of a critical Conditional Access group. That's a huge no-no in my book. I'm a firm believer in governance. If a group is excluded from your policies, someone has to be accountable for who is in it.</p>
+
+      <figure class="screenshot-block medium">
+        <img width="809" height="678" decoding="async" src="images/maester-ca-policy-pack/exclusion-group-no-owner.png" alt="Maester finding: CA exclusion group without an owner, showing the group SG-Entra-AUG-CAP-GlobalExclusions with 0 owners" loading="lazy">
+        <figcaption>The finding. One group excluded from enabled policies has no owner. The group is SG-Entra-AUG-CAP-GlobalExclusions and its owner count is 0.</figcaption>
+      </figure>
+
+      <p class="prose">I fixed it with the <a href="../entra/mcp-server-for-it-admins.html">Microsoft MCP Server for IT Admins</a>. First I asked it to confirm the group had no owner. It checked in Graph, found an owner count of 0 and an empty owners list, and made no changes.</p>
+
+      <figure class="screenshot-block narrow">
+        <img width="805" height="1058" decoding="async" src="images/maester-ca-policy-pack/mcp-owner-check.png" alt="Chat using the Microsoft MCP server for IT Admins to confirm that the exclusion group has no owner" loading="lazy">
+        <figcaption>Checking the group's owners through the MCP server. Tenant and object IDs are redacted.</figcaption>
+      </figure>
+
+      <p class="prose">Then I asked it to assign me as the owner. The add call succeeded with a 204. A read straight afterwards still showed no owners, and a second read returned an owner count of 1 with me as the only owner.</p>
+
+      <figure class="screenshot-block medium">
+        <img width="879" height="399" decoding="async" src="images/maester-ca-policy-pack/mcp-owner-added.png" alt="Chat confirming Jon Hope is now the owner of the exclusion group after a successful add" loading="lazy">
+        <figcaption>The owner added. If you check straight after a change like this, a second read is worth doing.</figcaption>
+      </figure>
+
+      <p class="prose">With that fixed, the score went up. I kept going through the list and fixing items.</p>
+
+      <h3 id="s03c">Findings worth adding</h3>
+      <p class="prose">Some results I recognized as real issues that I'm leaving alone for now, because of what this tenant is for. Some of my named locations aren't marked as trusted. That's because I test in here for PolicyAnalyzer, my tool at <a href="https://policyanalyzer.conditionalaccess.tech" target="_blank" rel="noopener">policyanalyzer.conditionalaccess.tech</a>, so I leave them in place.</p>
+      <p class="prose">Others were genuinely valuable and needed to be added:</p>
+      <p class="prose">The first-run list opened with the PIM activation policy. Microsoft Entra role settings in PIM let you require multifactor authentication and a business justification when someone activates an eligible role.</p>
+      <p class="prose">Access reviews for admin roles were another gap. PIM can run recurring access reviews of Microsoft Entra roles, so stale role assignments get looked at on a schedule.</p>
+      <p class="prose">I had protected actions for deleting Conditional Access policies and creating new ones, but not for changing existing ones. Microsoft lists create, update and delete of Conditional Access policies as separate permissions, so I had covered two of the three. Why not cover the third? I want anyone changing those policies to meet the extra authentication requirements.</p>
+      <p class="prose">PIM and access reviews need the appropriate Entra licenses. Protected actions add a Conditional Access requirement to an existing permission; they don't change who has that permission. Keep an emergency-access route and test changes before relying on them.</p>
+
+      <figure class="screenshot-block">
+        <img width="1500" height="984" decoding="async" src="images/maester-ca-policy-pack/cainventory-overview.png" alt="CAInventory pack overview from the 3:45 PM run listing failed tests for break-glass exclusion, access reviews for privileged roles and protected actions on CA management" loading="lazy">
+        <figcaption>The CAInventory overview from the 3:45 PM run. Under Privileged access, 3 of 19 tests failed: break-glass excluded from CA, access reviews for privileged roles, and protected actions on CA management.</figcaption>
+      </figure>
+
+      <h3 id="s03e">Results worth discussing</h3>
+      <p class="prose">A couple of tests I think need further discussion. I reached out to Joël, and I think he and I have a similar theory on these. We may even see some changes soon based on that feedback. These are the two I raised: the guest MFA check and the agent policy check.</p>
+
+      <figure class="screenshot-block">
+        <img width="749" height="1126" decoding="async" src="images/maester-ca-policy-pack/guest-mfa-finding.png" alt="Maester How to fix page for the test MFA for guests and external users" loading="lazy">
+        <figcaption>MFA for guests and external users. The How to fix page explains that guest types are counted per type across all enabled policies, and that an authentication strength only applies to guests who sign in with Entra ID.</figcaption>
+      </figure>
+
+      <figure class="screenshot-block medium">
+        <img width="751" height="659" decoding="async" src="images/maester-ca-policy-pack/agent-risk-exclusions.png" alt="Maester finding that two emergency accounts are not excluded from the policy IAC - AGENT - BLOCK - AgentRisk" loading="lazy">
+        <figcaption>Break-glass exclusions. Two emergency accounts are not excluded from my agent risk block policy, and the test expects every emergency account to be excluded from every enabled policy that restricts sign-in. Account names are blurred.</figcaption>
+      </figure>
+
+      <h3 id="s03d">Run by run</h3>
+      <p class="prose">I ran Maester repeatedly through the day, and each run showed what had changed since the one before. Here's how the pass rate moved:</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Run (Dec 9, 2026)</th><th>Pass rate</th><th>Failed</th><th>High severity</th></tr></thead>
+          <tbody>
+            <tr><td>10:20 AM</td><td>80%</td><td>13</td><td>5</td></tr>
+            <tr><td>2:49 PM</td><td>81%</td><td>12</td><td>5</td></tr>
+            <tr><td>3:45 PM</td><td>86%</td><td>9</td><td>3</td></tr>
+            <tr><td>8:27 PM</td><td>92%</td><td>5</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="screenshot-block">
+        <img width="784" height="800" decoding="async" src="images/maester-ca-policy-pack/run-by-run.gif" alt="Animated walkthrough of the Maester report changing from run to run as Conditional Access fixes were made" loading="lazy">
+        <figcaption>The walkthrough of changes from run to run.</figcaption>
+      </figure>
+
+      <figure class="screenshot-block">
+        <a href="images/maester-ca-policy-pack/overview-before-after.png" target="_blank" rel="noopener"><img width="1800" height="683" decoding="async" src="images/maester-ca-policy-pack/overview-before-after.png" alt="Side by side of the Maester overview at 10:20 AM showing 80 percent and at 8:27 PM showing 92 percent" loading="lazy"></a>
+        <figcaption>The first run at 10:20 AM on the left (80%, 13 failed) and the 8:27 PM run on the right (92%, 5 failed). Scored tests went from 59 to 64 and skipped tests from 14 to 6, so each percentage uses its own run's scored tests. Select the image to open it full size.</figcaption>
+      </figure>
+
+      <p class="prose">The last run compared itself with the one before it: 0 new failures and 2 fixed. Token Protection enforced and access reviews for privileged roles both flipped to passed.</p>
+
+      <figure class="screenshot-block">
+        <img width="1500" height="984" decoding="async" src="images/maester-ca-policy-pack/changes-last-run.png" alt="Maester Changes since last run page showing 0 new failures and 2 fixed: Token Protection enforced and Access reviews for privileged roles" loading="lazy">
+        <figcaption>Changes since the 8:14 PM run. Nothing new failed, and two Medium severity tests passed.</figcaption>
+      </figure>
+
+      <p class="prose">By the end of the day I was at 92%, up from 80% that morning. The final overview shows the framework scores at 100% for NIST SP 800-53, CISA SCuBA and CIS, and the report says fixing the 3 remaining high-severity failures would take the pass rate to 97%.</p>
+      <p class="prose">Those framework percentages cover the mapped checks in this report, not every requirement in those frameworks. The pass rate also uses scored tests, rather than every result marked Passed. Coverage changed between runs, as the comparison above shows.</p>
+
+      <figure class="screenshot-block">
+        <img width="1500" height="984" decoding="async" src="images/maester-ca-policy-pack/overview-final-run.png" alt="Maester report overview from the 8:27 PM run showing 92 percent passed, 5 failed and a pass rate trend over 8 runs" loading="lazy">
+        <figcaption>The 8:27 PM overview: 76 passed, 5 failed, 17 to investigate and 6 skipped, with the pass rate trend across 8 runs.</figcaption>
+      </figure>
+
+      <p class="prose">What's left is ranked in the action plan, which scores each fix by how much work it is and how much it disrupts users. Break-glass exclusion, MFA for guests, app protection policy coverage and named locations are all still on it.</p>
+
+      <figure class="screenshot-block">
+        <img width="1500" height="984" decoding="async" src="images/maester-ca-policy-pack/action-plan-final.png" alt="Maester action plan listing 5 failures ranked by what to fix first, with an effort and user impact grid" loading="lazy">
+        <figcaption>The action plan after the last run: 5 failures left, with the first two on the list marked as a quick win and low effort.</figcaption>
+      </figure>
+
+      <figure class="screenshot-block">
+        <img width="1500" height="984" decoding="async" src="images/maester-ca-policy-pack/passed-tests.png" alt="Maester All tests page filtered to passed results, 76 of 104 tests" loading="lazy">
+        <figcaption>The other side of the report: 76 of 104 tests passed, including phishing-resistant MFA enforced for administrators and break-glass accounts being cloud-only.</figcaption>
+      </figure>
+
+      <p class="prose">Going from around 80% to 92% was extremely easy, and it turned up several things that show why tools like this are so valuable. It's also a constant reminder that it takes an entire community to keep up with the changes from Microsoft.</p>
+      <p class="prose">If you want to try it, start with a lab tenant if you have one, run the pack, and read the "Fix these first" list from the top. Start with anything about exclusion groups and emergency accounts, because those results affect how every other policy behaves.</p>
+    </section>
+
+    <div class="cta">
+      <h2>Keep Reading</h2>
+      <a class="btn" href="https://conditionalaccess.tech/articles.html">Browse All Articles</a>
+      <a class="sec" href="https://conditionalaccess.tech/feed.xml">RSS</a>
+      <a class="sec" href="https://medium.com/@jhope188" target="_blank" rel="noopener">Medium</a>
+    </div>
+
+  </article>
+  </main>
+</div>
+
+<footer>
+  <p>Sources: <a href="https://maester.dev" target="_blank" rel="noopener">maester.dev</a>, <a href="https://packs.maester.cloud/p/ca.inv" target="_blank" rel="noopener">CAInventory</a>, <a href="https://packs.maester.cloud/p/rks.ia" target="_blank" rel="noopener">RKSolutions Intune Anomalies</a>, <a href="https://www.youtube.com/watch?v=xfs02tjSU24" target="_blank" rel="noopener">Introducing Maester (PowerShell.org)</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/protected-actions-overview" target="_blank" rel="noopener">Protected actions</a>, <a href="https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings" target="_blank" rel="noopener">PIM role settings</a>, <a href="https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-create-roles-and-resource-roles-review" target="_blank" rel="noopener">PIM access reviews</a>.</p>
+  <p>conditionalaccess.tech · Microsoft MVP, Security: Identity &amp; Access · Verified December 2026</p>
+</footer>
+
+<script>
+(function(){
+  const links = [...document.querySelectorAll('.sidebar-item, .mobile-toc a')];
+  const targets = [...new Set(links.map(a => document.getElementById((a.getAttribute('href') || '').slice(1))).filter(Boolean))];
+  if (!targets.length) return;
+  function update(){
+    const y = window.scrollY + 52 + 56 + 24;
+    let current = targets[0];
+    targets.forEach(el => { if (el.offsetTop <= y) current = el; });
+    links.forEach(a => {
+      const on = a.getAttribute('href') === '#' + current.id;
+      a.classList.toggle('active', on);
+      if (on && a.closest('.mobile-toc')) {
+        const bar = a.closest('.mobile-toc');
+        bar.scrollLeft = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2;
+      }
+    });
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>
