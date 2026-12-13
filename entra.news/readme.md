@@ -57,18 +57,19 @@ Last Updated: December 13, 2026
 
 ## 📝 Complete Article Catalogue
 
-### Additional featured site articles
+### 2026
 
-| Title | Published | Entra News |
-|---|---|---|
-| [Testing the Maester CA Policy Pack](../articles/conditional-access/maester-ca-policy-pack.html) | Dec 10, 2026 | ✅ #179 |
-| [Set up the Microsoft MCP Server for IT Admins](../articles/entra/mcp-server-for-it-admins.html) | Dec 10, 2026 | ✅ #179 |
-| [Passkey Migration: A Practical Rollout Plan](../articles/entra/Passkey/conditionalaccess-passkey-migration-guide.html) | Nov 11, 2026 | ✅ #175 |
-
-### 2026 (38 articles)
+The numbered entries are from the Medium catalogue snapshot. Newer site articles are listed above them without Medium catalogue numbers.
 
 | # | Title | Published | Responses | Saves | Entra News |
 |---|-------|-----------|-----------|-------|------------|
+| — | [CA Policy Analyzer: A New Look for 2027](../articles/conditional-access/ca-policy-analyzer-2027.html) | Dec 10 | — | — | — |
+| — | [Testing the Maester CA Policy Pack](../articles/conditional-access/maester-ca-policy-pack.html) | Dec 10 | — | — | ✅ #179 |
+| — | [Set up the Microsoft MCP Server for IT Admins](../articles/entra/mcp-server-for-it-admins.html) | Dec 10 | — | — | ✅ #179 |
+| — | [Microsoft's Focus Is Clear. AI, Agents and E7 Are the Future](../articles/Ignite/2026/microsofts-focus-is-clear-ai-agents-e7.html) | Nov 23 | — | — | — |
+| — | [Passkey Migration: A Practical Rollout Plan](../articles/entra/Passkey/conditionalaccess-passkey-migration-guide.html) | Nov 11 | — | — | ✅ #175 |
+| — | [Policy Plans Are the Fix Conditional Access Needs](../articles/conditional-access/catech-policy-plans-limits-and-naming.html) | Nov 4 | — | — | — |
+| — | [Ignite 2026 Leans on Entra and Purview, With Four Core Edge Sessions](../articles/Ignite/2026/ignite-2026-session-guide.html) | Nov 2 | — | — | — |
 | 57 | Policy Plans Change How You Organize Conditional Access | Oct 28 | — | — | ✅ #173 |
 | 56 | App Registrations and Enterprise Apps: What the Entra Object Model Actually Looks Like | Oct 17 | — | — | ✅ #171 + ✅ #172 |
 | 55 | SMS and Voice Retirement, Part 2 | Sep 26 | — | — | ✅ #168 |
