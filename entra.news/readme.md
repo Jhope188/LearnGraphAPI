@@ -4,9 +4,9 @@ Author: Jon Hope | M365 Solutions Architect at Inforcer
 Medium: [medium.com/@jhope188](https://medium.com/@jhope188)  
 Blog: [conditionalaccess.tech](https://conditionalaccess.tech/)  
 Followers: 103  
-Last Updated: November 2, 2026
+Last Updated: December 13, 2026
 
-> Current Entra News archive snapshot: the latest weekly issue visible in the public archive is Entra News #173 (published November 1, 2026). This page reflects that latest weekly release in the site metadata and archive notes.
+> Entra News issue [#179](https://entra.news/p/entra-news-179-this-week-in-microsoft), published December 13, 2026, featured two articles on conditionalaccess.tech. The Medium catalogue below remains a November 2 snapshot.
 
 ---
 
@@ -14,17 +14,17 @@ Last Updated: November 2, 2026
 
 | | |
 |---|---|
-| Total Articles | 57 (all published) |
-| Entra News Features | 31 (across 28 issues) |
+| Medium Catalogue | 57 published articles (November 2 snapshot) |
+| Entra News Features | 35 (across 31 issues) |
 | 🥇 #1 Most Popular Post | 1 (Issue #141) |
 | 🥈 #2 Most Popular Post | 1 (Issue #143) |
 | 🥉 #3 Most Popular Post | 1 (Issue #147) |
-| Double-Feature Issues | 3 (Issues #141 & #142, and #168 — two articles each) |
-| Featured in Back-to-Back Issues | 3 articles (Issues #140/#141, #142/#143, and #146/#147) |
-| Unique Articles Featured | 28 of 57 published (49%) |
-| Publication Period | September 2025 — October 2026 |
+| Double-Feature Issues | 4 (Issues #141, #142, #168 and #179 — two articles each) |
+| Featured in Back-to-Back Issues | 4 articles (Issues #140/#141, #142/#143, #146/#147, and #171/#172) |
+| Unique Articles Featured | 31 (28 in the Medium catalogue and 3 additional site articles) |
+| Medium Catalogue Period | September 2025 — October 2026 |
 
-> Current public archive snapshot: Entra News #173 (November 1, 2026). The feature timeline above already includes the Jon Hope features from issues #153, #154, #157, #160, #165, the double-feature in #168 (SMS and Voice Retirement, Part 1 and Part 2), the #171 feature (App Registrations and Enterprise Apps: What the Entra Object Model Actually Looks Like), and the #173 feature (Policy Plans Change How You Organize Conditional Access). The current public weekly issue is now #173.
+> The feature record now includes the repeat appearance in #172, the passkey article in #175, and both #179 articles. The Maester article is linked in the opening and listed under Maester; it is counted once for the issue.
 
 ---
 
@@ -45,22 +45,32 @@ Last Updated: November 2, 2026
 > **"Conditional Access Foundations: The Bottom of the Stack (And Why It Matters Most)"**  
 > Ranked third in the Most Popular Posts section, behind Jan Bakker (Your service principals probably don't need secrets 🥇) and Dustin Gullett (Don't Burn the Steak: Entra Passkeys, Shared PCs, and Phishing-Resistant Access 🥈). Second consecutive week this article was featured — rose from the 🫆 Authentication section in #146 to the Most Popular Posts podium in #147. Third time the back-to-back → podium pattern has been achieved.
 
-> 🔁 **Back-to-Back Features — Achieved Three Times**  
-> Three separate articles featured in consecutive Entra News issues:
+> 🔁 **Back-to-Back Features — Achieved Four Times**
+>
+> Four separate articles featured in consecutive Entra News issues:
 > 1. "Finding the Gaps in Your Entra CA Before Attackers Do!" — Issues #140 → #141 (rose to 🥇 #1)
 > 2. "CA Analyzer Product Updates" — Issues #142 → #143 (rose to 🥈 #2)
 > 3. "CA Foundations: The Bottom of the Stack (And Why It Matters Most)" — Issues #146 → #147 (rose to 🥉 #3)
+> 4. "App Registrations and Enterprise Apps: What the Entra Object Model Actually Looks Like" — Issues #171 → #172
 
 ---
 
 ## 📝 Complete Article Catalogue
+
+### Additional featured site articles
+
+| Title | Published | Entra News |
+|---|---|---|
+| [Testing the Maester CA Policy Pack](../articles/conditional-access/maester-ca-policy-pack.html) | Dec 10, 2026 | ✅ #179 |
+| [Set up the Microsoft MCP Server for IT Admins](../articles/entra/mcp-server-for-it-admins.html) | Dec 10, 2026 | ✅ #179 |
+| [Passkey Migration: A Practical Rollout Plan](../articles/entra/Passkey/conditionalaccess-passkey-migration-guide.html) | Nov 11, 2026 | ✅ #175 |
 
 ### 2026 (38 articles)
 
 | # | Title | Published | Responses | Saves | Entra News |
 |---|-------|-----------|-----------|-------|------------|
 | 57 | Policy Plans Change How You Organize Conditional Access | Oct 28 | — | — | ✅ #173 |
-| 56 | App Registrations and Enterprise Apps: What the Entra Object Model Actually Looks Like | Oct 17 | — | — | ✅ #171 |
+| 56 | App Registrations and Enterprise Apps: What the Entra Object Model Actually Looks Like | Oct 17 | — | — | ✅ #171 + ✅ #172 |
 | 55 | SMS and Voice Retirement, Part 2 | Sep 26 | — | — | ✅ #168 |
 | 54 | SMS and Voice Retirement, Part 1 | Sep 26 | — | — | ✅ #168 |
 | 53 | The Azure Policy Baseline That Protects MSP Customers from Themselves | Sep 25 | — | — | — |
@@ -147,6 +157,26 @@ Last Updated: November 2, 2026
 
 ---
 
+### Features #34–35 — Issue #179 (December 13, 2026)
+- **Article:** [Testing the Maester CA Policy Pack](../articles/conditional-access/maester-ca-policy-pack.html)
+- **Placement:** Linked in the opening and listed under Maester; counted once.
+- **Article:** [Set up the Microsoft MCP Server for IT Admins](../articles/entra/mcp-server-for-it-admins.html)
+- **Section:** AI & Copilot
+- **Issue:** [Entra News #179](https://entra.news/p/entra-news-179-this-week-in-microsoft)
+
+---
+
+### Feature #33 — Issue #175 (November 15, 2026)
+- **Article:** [Passkey Migration: A Practical Rollout Plan](../articles/entra/Passkey/conditionalaccess-passkey-migration-guide.html)
+- **Section:** Authentication
+- **Issue:** [Entra News #175](https://entra.news/p/entra-news-175-this-week-in-microsoft)
+
+### Feature #32 — Issue #172 (October 25, 2026)
+- **Article:** [App Registrations and Enterprise Apps: What the Entra Object Model Actually Looks Like](../articles/entra/entra-app-registrations-guide.html)
+- **Section:** Apps
+- **Issue:** [Entra News #172](https://entra.news/p/entra-news-172-this-week-in-microsoft)
+
+---
 
 ### Feature #21 — Issue #153 (June 14, 2026)
 - **Article:** Passkeys: Security Only Works If People Use It
