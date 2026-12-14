@@ -15,6 +15,48 @@
     .featured-video-grid { grid-template-columns: 1fr !important; }
     .featured-video-embed { padding-bottom: 56.25% !important; min-height: 200px !important; }
   }
+  .featured-video-thumbnail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 0;
+    padding: 0;
+    background: var(--color-base);
+    cursor: pointer;
+  }
+  .featured-video-thumbnail img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .featured-video-thumbnail:focus-visible {
+    outline: 3px solid var(--color-teal);
+    outline-offset: -4px;
+  }
+  .featured-video-play {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 68px;
+    height: 48px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--color-teal);
+    color: var(--color-base);
+    transition: background 0.15s ease;
+  }
+  .featured-video-thumbnail:hover .featured-video-play {
+    background: var(--color-teal-dim);
+  }
+  .featured-video-play i { font-size: 24px; line-height: 1; }
   .sms-retirement-links {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -190,13 +232,17 @@
           <div>
             <div class="featured-video-embed" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;background:#06111f;min-height:260px;">
               <iframe
-                src="https://www.youtube.com/embed/GdrHX0T95pw"
+                data-src="https://www.youtube.com/embed/GdrHX0T95pw?autoplay=1&amp;playsinline=1"
                 title="SMS &amp; Voice Retirement: Passkeys by Default | MS Learn"
                 frameborder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowfullscreen
                 style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;">
               </iframe>
+              <button class="featured-video-thumbnail" type="button" aria-label="Play video: SMS &amp; Voice Retirement: Passkeys by Default">
+                <img src="articles/entra/entra-sms-voice-timeline-final.png" alt="" width="1535" height="1024">
+                <span class="featured-video-play" aria-hidden="true"><i class="ph-fill ph-play"></i></span>
+              </button>
             </div>
             <nav class="sms-retirement-links" aria-label="Related SMS and voice retirement articles">
               <a class="sms-retirement-link" href="articles/entra/sms-voice-retirement-part1.html">
@@ -325,6 +371,16 @@
     </footer>
 
   </main>
+
+  <script>
+    document.querySelectorAll('.featured-video-thumbnail').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var iframe = button.parentElement.querySelector('iframe');
+        iframe.src = iframe.dataset.src;
+        button.remove();
+      });
+    });
+  </script>
 
 </body>
 </html>
