@@ -21,11 +21,34 @@
     gap: 8px;
     padding: 14px;
   }
-  .sms-retirement-links .btn-ghost {
-    justify-content: center;
-    text-align: center;
-    font-size: 0.78rem;
+  .sms-retirement-link {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(0,184,176,0.22);
+    border-radius: 8px;
+    background: #0d2137;
+    text-decoration: none;
+    transition: border-color 0.15s ease;
+  }
+  .sms-retirement-link:hover {
+    border-color: rgba(0,184,176,0.45);
+  }
+  .sms-retirement-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .sms-retirement-link span {
+    display: block;
     padding: 10px 12px;
+    color: #e8f0f8;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
   }
   @media (max-width: 700px) {
     .sms-retirement-links { grid-template-columns: 1fr; }
@@ -176,8 +199,14 @@
               </iframe>
             </div>
             <nav class="sms-retirement-links" aria-label="Related SMS and voice retirement articles">
-              <a class="btn-ghost" href="articles/entra/sms-voice-retirement-part1.html">Read Part 1: Retirement and migration</a>
-              <a class="btn-ghost" href="articles/entra/sms-voice-retirement-part2.html">Read Part 2: Passkeys and provider costs</a>
+              <a class="sms-retirement-link" href="articles/entra/sms-voice-retirement-part1.html">
+                <img src="assets/sms-voice-deprecation-part1.png" alt="" width="1920" height="1080" loading="lazy">
+                <span>Read Part 1: Retirement and migration</span>
+              </a>
+              <a class="sms-retirement-link" href="articles/entra/sms-voice-retirement-part2.html">
+                <img src="assets/sms-voice-deprecation-part2.png" alt="" width="1365" height="768" loading="lazy">
+                <span>Read Part 2: Passkeys and provider costs</span>
+              </a>
             </nav>
           </div>
           <!-- copy -->
