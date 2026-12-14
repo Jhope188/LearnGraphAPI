@@ -142,7 +142,7 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
         <p>Guys! CA Policy Analyzer has just gotten a new look for 2027! It's been such a fun side project and passion of mine, trying to help MSPs and Entra admins better their security posture through Conditional Access.</p>
         <p>I've probably talked to a couple hundred people over the year who have contributed, tested or provided feedback on the tool. I've taken that feedback and continued to do what I set out to do: help maintain best practices around Conditional Access and show the gaps that inevitably occur.</p>
         <figure class="screenshot-block emblem">
-          <a href="images/ca-policy-analyzer-2027/01-policy-analyzer-zero-trust-emblem.png" target="_blank" rel="noopener" aria-label="Open the Policy Analyzer artwork at full size"><img src="images/ca-policy-analyzer-2027/01-policy-analyzer-zero-trust-emblem.png" alt="Policy Analyzer artwork with a Conditional Access checklist and conditionalaccess.tech branding" width="1152" height="768"></a>
+          <a href="images/ca-policy-analyzer-2027/01-policy-analyzer-zero-trust-emblem.png" target="_blank" rel="noopener" aria-label="Open the Policy Analyzer artwork at full size"><img src="images/ca-policy-analyzer-2027/01-policy-analyzer-zero-trust-emblem.png" alt="Updated Policy Analyzer logo artwork featuring a tattooed illustrated figure, Conditional Access checklist, shield and conditionalaccess.tech branding" width="1365" height="768"></a>
         </figure>
       </section>
 
@@ -152,12 +152,14 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
           <span class="callout-label">Launch the Analyzer</span>
           <p><a class="app-url" href="https://policyanalyzer.conditionalaccess.tech/" target="_blank" rel="noopener">policyanalyzer.conditionalaccess.tech</a></p>
         </div>
-        <p>A couple of items worth mentioning along with the UI revamp. You'll notice a brand new vanity domain, as this has moved to policyanalyzer.conditionalaccess.tech. You can still reach it from the link on conditionalaccess.tech.</p>
+        <p>Alongside the UI revamp, I want to call out two people whose work I value. I'm lucky to work with <a href="https://rksolutions.nl/" target="_blank" rel="noopener">Roy Klooster</a> and <a href="https://conditionalaccess.uk" target="_blank" rel="noopener">Lewis Barry</a>. Our days often revolve around Inforcer, but we're all passionate about helping each other and the community close gaps we see across the industry. Lewis builds useful Intune tools, including <a href="https://intunesettings.app" target="_blank" rel="noopener">Intune Settings</a>. Roy built <a href="https://graphlens.rksolutions.nl/" target="_blank" rel="noopener">GraphLens</a>. I use both tools every day.</p>
+        <p>Roy has been especially helpful in shaping the design goals and making sure tools are clear and easy to use. He's contributed to Policy Analyzer's logic and now the visual revamp. I owe him a huge thank-you. I can see the GraphLens influence in the new interface, and it brings even more clarity. This feels like a great way to launch v2 and close out the year.</p>
+        <p>You'll also notice a new vanity domain: the Analyzer has moved to policyanalyzer.conditionalaccess.tech. You can still reach it from the link on conditionalaccess.tech.</p>
         <p>The start screen gives you an offline export import or a direct tenant connection. Import lets you analyze an exported JSON snapshot without connecting the Analyzer to your tenant. Use the app's Offline Export Instructions for the supported export format; a snapshot only contains what you collected at export time.</p>
         <p>The live connection uses delegated, read-only Microsoft Graph permissions. Review the consent prompt for the current scopes. Optional sign-in scanning requires <code>AuditLog.Read.All</code>, admin consent and Microsoft Entra ID P1 or P2. Turning that scan off avoids the additional log-reading permission. Treat tenant exports and analysis reports as confidential.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/02-getting-started.png" target="_blank" rel="noopener" aria-label="Open the start screen at full size"><img src="images/ca-policy-analyzer-2027/02-getting-started.png" alt="Analyzer start screen offering offline export import, direct tenant connection and an optional sign-in log scan" width="1440" height="1100" loading="lazy"></a>
-          <figcaption>The start screen, with both import and live connection options. Check the current consent prompt rather than relying on an older screenshot's permission count.</figcaption>
+          <a href="images/ca-policy-analyzer-2027/02-getting-started.png" target="_blank" rel="noopener" aria-label="Open the start screen at full size"><img src="images/ca-policy-analyzer-2027/02-getting-started.png" alt="Policy Analyzer start screen with options to connect to a tenant, scan sign-in logs, and export or import analysis data" width="1105" height="1350" loading="lazy"></a>
+          <figcaption>The start screen now exposes live connection and offline import/export options. Permission scopes can change, so confirm the current consent prompt.</figcaption>
         </figure>
       </section>
 
@@ -166,10 +168,6 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
         <p>You'll notice the UI changes first, followed by the sign-in log work that <a href="https://rksolutions.nl/" target="_blank" rel="noopener">Roy Klooster</a> contributed. This fills two purposes.</p>
         <p>The missing service principal feature was inspired by <a href="https://blog.sonnes.cloud/missing-service-principals-in-entra-id-why-conditional-access-app-protection-and-global-secure-access-will-fail-more-fun/" target="_blank" rel="noopener">this article on Sonnes.cloud</a> about the impact of missing service principals on Conditional Access, App Protection and Global Secure Access.</p>
         <p>First, it spots applications in sign-in logs that don't have a service principal in the tenant. Think GSA-related services or Microsoft first-party applications you weren't aware were being used. These need investigation before you decide what to create or exclude.</p>
-        <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/17-missing-service-principals.png" target="_blank" rel="noopener" aria-label="Open the missing service principals finding at full size"><img src="images/ca-policy-analyzer-2027/17-missing-service-principals.png" alt="Missing service principals finding showing seven apps observed over 30 days and a warning to review impact before creating them" width="1281" height="700" loading="lazy"></a>
-          <figcaption>Seven apps observed in this example, with an impact preview and a generated PowerShell script. The warning calls out apps that could be blocked after provisioning.</figcaption>
-        </figure>
         <div class="callout">
           <span class="callout-label">Missing does not mean unprotected</span>
           <p>A missing service principal can keep an application out of the resource picker, preventing individual targeting or exclusion. An All resources policy can still cover resources that aren't individually selectable. Review the requested resource and existing coverage before changing anything.</p>
@@ -177,8 +175,8 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
         </div>
         <p>The second is the per-policy log scan. This is absolute value. We regularly put a policy into report-only to see its potential impact. Having the matching sign-ins next to the policy makes that review much easier.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/14-logs-and-policy-impact.png" target="_blank" rel="noopener" aria-label="Open the report-only policy impact example at full size"><img src="images/ca-policy-analyzer-2027/14-logs-and-policy-impact.png" alt="Expanded report-only compliant-device policy with findings and 25 matching sign-ins labelled would block" width="1294" height="895" loading="lazy"></a>
-          <figcaption>A report-only device policy with 25 retained matching sign-ins, showing the first 10. These are sign-in events, not a count of unique affected users.</figcaption>
+          <a href="images/ca-policy-analyzer-2027/14-logs-and-policy-impact.png" target="_blank" rel="noopener" aria-label="Open the report-only policy impact example at full size"><img src="images/ca-policy-analyzer-2027/14-logs-and-policy-impact.png" alt="Expanded report-only policy with 25 matching sign-ins, redacted users, locations, client apps and block reasons" width="1160" height="768" loading="lazy"></a>
+          <figcaption>The updated troubleshooting view shows 25 matching sign-ins, with user details redacted and the first ten rows visible. These are sign-in events, not unique affected users.</figcaption>
         </figure>
         <p>Let's pull that front and center. I used this feature regularly, most recently in the <a href="maester-ca-policy-pack.html">Maester CA Policy Pack walkthrough</a>. I had to check multiple policies in report-only and needed to know whether the available logs showed potential impact over the last 14 days before turning them on.</p>
         <figure class="screenshot-block">
@@ -194,51 +192,51 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
         <h3>Dashboard and policies</h3>
         <p>The dashboard puts the policy states and findings in one place. The Zero Trust scorecard and Security Posture Score measure different things. Use their breakdowns to decide where to investigate; neither is a Microsoft security score or a certification of your tenant.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/03-dashboard.png" target="_blank" rel="noopener" aria-label="Open the dashboard at full size"><img src="images/ca-policy-analyzer-2027/03-dashboard.png" alt="Synthetic tenant dashboard showing separate Zero Trust and security posture scores, policy states and findings" width="1440" height="1100" loading="lazy"></a>
-          <figcaption>The synthetic demo dashboard. Separate scorecards, policy counts and severity totals give you starting points for review.</figcaption>
+          <a href="images/ca-policy-analyzer-2027/03-dashboard.png" target="_blank" rel="noopener" aria-label="Open the dashboard at full size"><img src="images/ca-policy-analyzer-2027/03-dashboard.png" alt="Fixture Tenant dashboard with posture scores, policy counts, findings and priority recommendations" width="1111" height="768" loading="lazy"></a>
+          <figcaption>The updated dashboard separates posture, coverage, risks and fix priorities. It uses a fixture tenant with a redacted tenant ID.</figcaption>
         </figure>
         <p>The Policies tab turns each policy into an expandable flow card. You can search and sort, then inspect the targeting and controls alongside its findings.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/04-policies.png" target="_blank" rel="noopener" aria-label="Open the policies list at full size"><img src="images/ca-policy-analyzer-2027/04-policies.png" alt="Policies list with expandable targeting and grant-control summaries, sorted by most findings" width="1440" height="1100" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/04-policies.png" target="_blank" rel="noopener" aria-label="Open the policies list at full size"><img src="images/ca-policy-analyzer-2027/04-policies.png" alt="Fixture Tenant policy list showing policy states and expandable Conditional Access policy summaries" width="1105" height="550" loading="lazy"></a>
           <figcaption>Policy flows keep the targeting and grant controls visible without opening every policy in Entra.</figcaption>
         </figure>
 
         <h3>Findings and template comparisons</h3>
         <p>Findings groups the checks by category and severity. Expand a finding to see the affected policies and the recommendation. An automated finding still needs context, particularly where exclusions or emergency-access accounts are inferred from policy data.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/06-findings.png" target="_blank" rel="noopener" aria-label="Open the findings at full size"><img src="images/ca-policy-analyzer-2027/06-findings.png" alt="Findings grouped by category, including legacy authentication, break-glass exclusions and persona coverage" width="1440" height="1100" loading="lazy"></a>
-          <figcaption>Category groups and severity filters help you work through related findings together.</figcaption>
+          <a href="images/ca-policy-analyzer-2027/06-findings.png" target="_blank" rel="noopener" aria-label="Open the findings at full size"><img src="images/ca-policy-analyzer-2027/06-findings.png" alt="Findings view with severity filters and a critical missing break-glass account finding" width="1105" height="550" loading="lazy"></a>
+          <figcaption>The Findings tab groups issues by category and severity, with affected policies available to inspect.</figcaption>
         </figure>
         <p>Templates compares your configuration with the selected baseline. Present, partial and missing matches help you find differences. A partial match doesn't tell you whether the difference was intentional, and a suggested policy still needs review before deployment.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/07-templates.png" target="_blank" rel="noopener" aria-label="Open the template comparison at full size"><img src="images/ca-policy-analyzer-2027/07-templates.png" alt="Template comparison with present, partial and missing matches against a Conditional Access baseline" width="1440" height="1100" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/07-templates.png" target="_blank" rel="noopener" aria-label="Open the template comparison at full size"><img src="images/ca-policy-analyzer-2027/07-templates.png" alt="Template comparison with sample policies and coverage states against a Conditional Access baseline" width="1105" height="965" loading="lazy"></a>
           <figcaption>Template coverage against the selected baseline, with individual policy matches underneath.</figcaption>
         </figure>
         <p>Personas takes the same review into the users and workloads you're protecting. It checks the controls expected for each persona, aligned with <a href="https://github.com/microsoft/ConditionalAccessforZeroTrustResources" target="_blank" rel="noopener">Claus Jespersen's persona framework</a>.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/08-personas.png" target="_blank" rel="noopener" aria-label="Open the persona coverage at full size"><img src="images/ca-policy-analyzer-2027/08-personas.png" alt="Persona control coverage showing Global and Admins groups with present and missing controls" width="1440" height="1100" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/08-personas.png" target="_blank" rel="noopener" aria-label="Open the persona coverage at full size"><img src="images/ca-policy-analyzer-2027/08-personas.png" alt="Persona coverage view comparing Zero Trust personas with expected controls and policy coverage" width="1105" height="550" loading="lazy"></a>
           <figcaption>Persona coverage makes it easier to review the expected controls for a specific population.</figcaption>
         </figure>
         <p>Baseline Gap separates missing policies from configuration drift and tenant-only policies. That distinction matters. A tenant-only policy can be a deliberate business requirement rather than something you should remove.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/09-baseline-gap.png" target="_blank" rel="noopener" aria-label="Open the baseline gap analysis at full size"><img src="images/ca-policy-analyzer-2027/09-baseline-gap.png" alt="Baseline gap analysis separating missing, drift and tenant-only policies" width="1440" height="1100" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/09-baseline-gap.png" target="_blank" rel="noopener" aria-label="Open the baseline gap analysis at full size"><img src="images/ca-policy-analyzer-2027/09-baseline-gap.png" alt="Baseline gap analysis separating missing, drift and tenant-only policies" width="1105" height="550" loading="lazy"></a>
           <figcaption>Missing, drift and tenant-only results. Review the configuration differences before using a generated deployment bundle.</figcaption>
         </figure>
 
         <h3>Benchmark checks and documented exclusions</h3>
         <p>The CIS tab checks the implemented Conditional Access controls from the CIS Microsoft 365 Foundations Benchmark v7.0.0, plus the idle-session control. It is alignment with that subset, not a full Microsoft 365 compliance assessment.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/10-cis.png" target="_blank" rel="noopener" aria-label="Open the CIS alignment checks at full size"><img src="images/ca-policy-analyzer-2027/10-cis.png" alt="CIS v7 alignment view with applicable controls, pass and fail results and benchmark references" width="1440" height="1100" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/10-cis.png" target="_blank" rel="noopener" aria-label="Open the CIS alignment checks at full size"><img src="images/ca-policy-analyzer-2027/10-cis.png" alt="CIS benchmark alignment view with scored controls and supplementary checks" width="1105" height="550" loading="lazy"></a>
           <figcaption>CIS alignment for the controls the Analyzer checks, with matching policies and benchmark references.</figcaption>
         </figure>
         <p>MS Learn brings documented exclusion and compatibility checks together. These are useful prompts to inspect the affected policies and read the linked guidance. A finding is not an instruction to add a broad exclusion without checking your scenario.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/11-ms-learn.png" target="_blank" rel="noopener" aria-label="Open the Microsoft Learn checks at full size"><img src="images/ca-policy-analyzer-2027/11-ms-learn.png" alt="Microsoft Learn checks for emergency-access exclusions and device or client compatibility" width="1440" height="1100" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/11-ms-learn.png" target="_blank" rel="noopener" aria-label="Open the Microsoft Learn checks at full size"><img src="images/ca-policy-analyzer-2027/11-ms-learn.png" alt="Microsoft Learn exclusion checks with affected policies and documentation guidance" width="1105" height="550" loading="lazy"></a>
           <figcaption>Microsoft Learn checks with the affected policies, including emergency access and device-specific considerations.</figcaption>
         </figure>
         <p>Locations cross-references named locations with the policies using them. It helps show what is trusted, what is referenced, and where the location configuration needs attention.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/12-locations.png" target="_blank" rel="noopener" aria-label="Open the named locations view at full size"><img src="images/ca-policy-analyzer-2027/12-locations.png" alt="Named locations view with trust, location-type filters and policy references" width="1440" height="1100" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/12-locations.png" target="_blank" rel="noopener" aria-label="Open the named locations view at full size"><img src="images/ca-policy-analyzer-2027/12-locations.png" alt="Named locations view with trust, location-type filters and policy references" width="1105" height="965" loading="lazy"></a>
           <figcaption>Named locations and their policy references, with filters for trust and location type.</figcaption>
         </figure>
       </section>
@@ -248,22 +246,14 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
         <p>The last thing is that CA Policy Plans has a new home inside the tool. For me, 2027 is all about making the most of Policy Plans. There are two things I want this tab to help with.</p>
         <p>First, as you start moving to Policy Plans, understand what the built-in migration tool leaves behind. It maps each selected policy to a rule and creates the new rules Off. Your original policies remain in their previous state and continue to evaluate independently. Move the new rules to report-only and compare their results before enforcing them.</p>
         <p>The Policy Plans tab shows the plan's shared conditions and rule logic, and flags possible overlaps with standalone policies. Matches can be based on a name or configuration. They're a reason to inspect both sides, not proof that the rule is a complete replacement.</p>
-        <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/16-policy-plans-tenant.png" target="_blank" rel="noopener" aria-label="Open the existing Foundation plan at full size"><img src="images/ca-policy-analyzer-2027/16-policy-plans-tenant.png" alt="Existing Foundation plan with six report-only rules, shared exclusions and an overlap warning for an enabled standalone policy" width="1319" height="907" loading="lazy"></a>
-          <figcaption>The Foundation plan and its six report-only rules. The warning identifies a potentially overlapping standalone policy that is On.</figcaption>
-        </figure>
-        <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/15-plan-rule-overlap.png" target="_blank" rel="noopener" aria-label="Open the rule overlap examples at full size"><img src="images/ca-policy-analyzer-2027/15-plan-rule-overlap.png" alt="Demo plan showing five possible policy overlaps, with severity varying by rule and policy state" width="1328" height="820" loading="lazy"></a>
-          <figcaption>Possible overlaps in the Demo plan. The state of the rule and standalone policy affects the warning's severity.</figcaption>
-        </figure>
         <div class="callout">
           <span class="callout-label">Validate before decommissioning</span>
           <p>Every applicable enabled policy and enabled plan rule must be satisfied. After you enable and validate the replacement rules, disable the original policies you're migrating. Delete them only after your validation period and change-management requirements allow it. Keep intentional, separate layers of protection in place.</p>
         </div>
         <p>The other aspect is guiding users on how to group existing policies into a plan, using their JSON configuration and persona mappings. I know this will need fine tuning as we go, but I wanted to get some logic out there to start guiding those decisions.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/13-policy-plans.png" target="_blank" rel="noopener" aria-label="Open the policy plan recommendations at full size"><img src="images/ca-policy-analyzer-2027/13-policy-plans.png" alt="Policy Plans preview with advisory migration groups, rollout suggestions and Copy Graph API JSON" width="1440" height="1100" loading="lazy"></a>
-          <figcaption>Advisory plan drafts, with grouping choices and suggested rollout steps. Copy Graph API JSON gives you a draft to review; it does not create a plan.</figcaption>
+          <a href="images/ca-policy-analyzer-2027/13-policy-plans.png" target="_blank" rel="noopener" aria-label="Open the policy plans preview at full size"><img src="images/ca-policy-analyzer-2027/13-policy-plans.png" alt="Policy Plans preview for a fixture tenant, showing no plan data collected and no recommended drafts" width="1105" height="965" loading="lazy"></a>
+          <figcaption>This fixture has no plan data collected, so the preview reports that state instead of treating it as proof that no plans exist.</figcaption>
         </figure>
         <p>This is preview functionality. Existing plan rules don't yet feed the Findings, Templates, CIS or scoring logic, and existing plan data isn't carried in the offline export/import. The grouping recommendations are advisory. Review the shared conditions, each rule's targeting and exclusions, and the copied Graph beta draft against the originals before using it.</p>
         <p>For the migration sequence, use <a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/how-to-migrate-conditional-access-policy-plan" target="_blank" rel="noopener">Microsoft's policy plan migration guide</a>. I've also written about <a href="catech-policy-plans-limits-and-naming.html">Policy Plans limits and naming</a> from my own testing.</p>
