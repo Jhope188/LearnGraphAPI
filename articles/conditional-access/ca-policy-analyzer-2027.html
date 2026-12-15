@@ -122,7 +122,8 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
   <a href="#logs">03 Sign-in logs</a>
   <a href="#walkthrough">04 Interface tour</a>
   <a href="#plans">05 Policy Plans</a>
-  <a href="#closing">06 Into 2027</a>
+  <a href="#mcp-release">06 MCP release</a>
+  <a href="#closing">07 Into 2027</a>
 </nav>
 
 <div class="layout">
@@ -133,7 +134,8 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
     <a class="sidebar-item" href="#logs"><span class="sidebar-num">03</span>Sign-in logs and missing apps</a>
     <a class="sidebar-item" href="#walkthrough"><span class="sidebar-num">04</span>The interface tour</a>
     <a class="sidebar-item" href="#plans"><span class="sidebar-num">05</span>Policy Plans</a>
-    <a class="sidebar-item" href="#closing"><span class="sidebar-num">06</span>Onward to 2027</a>
+    <a class="sidebar-item" href="#mcp-release"><span class="sidebar-num">06</span>MCP release</a>
+    <a class="sidebar-item" href="#closing"><span class="sidebar-num">07</span>Onward to 2027</a>
   </nav>
   <main class="content">
     <article>
@@ -197,14 +199,14 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
         </figure>
         <p>The Policies tab turns each policy into an expandable flow card. You can search and sort, then inspect the targeting and controls alongside its findings.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/04-policies.png" target="_blank" rel="noopener" aria-label="Open the policies list at full size"><img src="images/ca-policy-analyzer-2027/04-policies.png" alt="Fixture Tenant policy list showing policy states and expandable Conditional Access policy summaries" width="1105" height="550" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/04-policies.png" target="_blank" rel="noopener" aria-label="Open the policies list at full size"><img src="images/ca-policy-analyzer-2027/04-policies.png" alt="Fixture Tenant policy list showing policy states and expandable Conditional Access policy summaries" width="1105" height="630" loading="lazy"></a>
           <figcaption>Policy flows keep the targeting and grant controls visible without opening every policy in Entra.</figcaption>
         </figure>
 
         <h3>Findings and template comparisons</h3>
         <p>Findings groups the checks by category and severity. Expand a finding to see the affected policies and the recommendation. An automated finding still needs context, particularly where exclusions or emergency-access accounts are inferred from policy data.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/06-findings.png" target="_blank" rel="noopener" aria-label="Open the findings at full size"><img src="images/ca-policy-analyzer-2027/06-findings.png" alt="Findings view with severity filters and a critical missing break-glass account finding" width="1105" height="550" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/06-findings.png" target="_blank" rel="noopener" aria-label="Open the findings at full size"><img src="images/ca-policy-analyzer-2027/06-findings.png" alt="Findings view with severity filters and a critical missing break-glass account finding" width="1105" height="630" loading="lazy"></a>
           <figcaption>The Findings tab groups issues by category and severity, with affected policies available to inspect.</figcaption>
         </figure>
         <p>Templates compares your configuration with the selected baseline. Present, partial and missing matches help you find differences. A partial match doesn't tell you whether the difference was intentional, and a suggested policy still needs review before deployment.</p>
@@ -214,24 +216,24 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
         </figure>
         <p>Personas takes the same review into the users and workloads you're protecting. It checks the controls expected for each persona, aligned with <a href="https://github.com/microsoft/ConditionalAccessforZeroTrustResources" target="_blank" rel="noopener">Claus Jespersen's persona framework</a>.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/08-personas.png" target="_blank" rel="noopener" aria-label="Open the persona coverage at full size"><img src="images/ca-policy-analyzer-2027/08-personas.png" alt="Persona coverage view comparing Zero Trust personas with expected controls and policy coverage" width="1105" height="550" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/08-personas.png" target="_blank" rel="noopener" aria-label="Open the persona coverage at full size"><img src="images/ca-policy-analyzer-2027/08-personas.png" alt="Persona coverage view comparing Zero Trust personas with expected controls and policy coverage" width="1105" height="630" loading="lazy"></a>
           <figcaption>Persona coverage makes it easier to review the expected controls for a specific population.</figcaption>
         </figure>
         <p>Baseline Gap separates missing policies from configuration drift and tenant-only policies. That distinction matters. A tenant-only policy can be a deliberate business requirement rather than something you should remove.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/09-baseline-gap.png" target="_blank" rel="noopener" aria-label="Open the baseline gap analysis at full size"><img src="images/ca-policy-analyzer-2027/09-baseline-gap.png" alt="Baseline gap analysis separating missing, drift and tenant-only policies" width="1105" height="550" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/09-baseline-gap.png" target="_blank" rel="noopener" aria-label="Open the baseline gap analysis at full size"><img src="images/ca-policy-analyzer-2027/09-baseline-gap.png" alt="Baseline gap analysis separating missing, drift and tenant-only policies" width="1105" height="630" loading="lazy"></a>
           <figcaption>Missing, drift and tenant-only results. Review the configuration differences before using a generated deployment bundle.</figcaption>
         </figure>
 
         <h3>Benchmark checks and documented exclusions</h3>
         <p>The CIS tab checks the implemented Conditional Access controls from the CIS Microsoft 365 Foundations Benchmark v7.0.0, plus the idle-session control. It is alignment with that subset, not a full Microsoft 365 compliance assessment.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/10-cis.png" target="_blank" rel="noopener" aria-label="Open the CIS alignment checks at full size"><img src="images/ca-policy-analyzer-2027/10-cis.png" alt="CIS benchmark alignment view with scored controls and supplementary checks" width="1105" height="550" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/10-cis.png" target="_blank" rel="noopener" aria-label="Open the CIS alignment checks at full size"><img src="images/ca-policy-analyzer-2027/10-cis.png" alt="CIS benchmark alignment view with scored controls and supplementary checks" width="1105" height="630" loading="lazy"></a>
           <figcaption>CIS alignment for the controls the Analyzer checks, with matching policies and benchmark references.</figcaption>
         </figure>
         <p>MS Learn brings documented exclusion and compatibility checks together. These are useful prompts to inspect the affected policies and read the linked guidance. A finding is not an instruction to add a broad exclusion without checking your scenario.</p>
         <figure class="screenshot-block">
-          <a href="images/ca-policy-analyzer-2027/11-ms-learn.png" target="_blank" rel="noopener" aria-label="Open the Microsoft Learn checks at full size"><img src="images/ca-policy-analyzer-2027/11-ms-learn.png" alt="Microsoft Learn exclusion checks with affected policies and documentation guidance" width="1105" height="550" loading="lazy"></a>
+          <a href="images/ca-policy-analyzer-2027/11-ms-learn.png" target="_blank" rel="noopener" aria-label="Open the Microsoft Learn checks at full size"><img src="images/ca-policy-analyzer-2027/11-ms-learn.png" alt="Microsoft Learn exclusion checks with affected policies and documentation guidance" width="1105" height="630" loading="lazy"></a>
           <figcaption>Microsoft Learn checks with the affected policies, including emergency access and device-specific considerations.</figcaption>
         </figure>
         <p>Locations cross-references named locations with the policies using them. It helps show what is trusted, what is referenced, and where the location configuration needs attention.</p>
@@ -257,6 +259,15 @@ footer p { color: var(--color-text-dim); margin-bottom: 10px; }
         </figure>
         <p>This is preview functionality. Existing plan rules don't yet feed the Findings, Templates, CIS or scoring logic, and existing plan data isn't carried in the offline export/import. The grouping recommendations are advisory. Review the shared conditions, each rule's targeting and exclusions, and the copied Graph beta draft against the originals before using it.</p>
         <p>For the migration sequence, use <a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/how-to-migrate-conditional-access-policy-plan" target="_blank" rel="noopener">Microsoft's policy plan migration guide</a>. I've also written about <a href="catech-policy-plans-limits-and-naming.html">Policy Plans limits and naming</a> from my own testing.</p>
+      </section>
+
+      <section id="mcp-release">
+        <h2>The MCP release</h2>
+        <p>Having to log in to a UI feels antiquated. Alongside the v2 interface, I've set up an MCP that works with most clients. Honestly, when I'm troubleshooting for clients, I typically have them export the CSV or JSON directly from the tool, then use a CA troubleshooter skill built on the same engine and Microsoft Learn best practices. I figured, why not keep building into the engine and use MCP to get these tasks done directly from Claude and VS Code? Used alongside the Entra MCP or Lokka, this is a game changer.</p>
+        <figure class="screenshot-block">
+          <a href="images/ca-policy-analyzer-2027/18-mcp-setup.png" target="_blank" rel="noopener" aria-label="Open the MCP setup page at full size"><img src="images/ca-policy-analyzer-2027/18-mcp-setup.png" alt="Policy Analyzer MCP setup page showing the MCP header button, MCP and engine versions, client and operating system selectors, and generated npm configuration" width="926" height="1486" loading="lazy"></a>
+          <figcaption>The MCP header button opens the setup page with client-specific configuration.</figcaption>
+        </figure>
       </section>
 
       <section id="closing">
